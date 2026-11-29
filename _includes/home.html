@@ -96,6 +96,15 @@
     {% endfor %}
   </div>
   </details>
+
+  <details class="fold" id="other">
+  <summary class="grp">{{ t.other }}<small>{{ site.data.other_works.size }}{{ t.count }}</small></summary>
+  <ul class="others">
+    {% for o in site.data.other_works %}
+    <li><span class="kind">{{ t.kinds[o.kind] }}</span><span>{% if L == "en" %}{{ o.en }}{% else %}{{ o.ko }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  </details>
 </section>
 
 <section id="history">

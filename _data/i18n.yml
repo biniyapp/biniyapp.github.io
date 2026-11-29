@@ -16,6 +16,7 @@ ko:
   info_links: "연락"
   team: "팀 프로젝트"
   personal: "개인 프로젝트"
+  other: "Other works"
   count: "건"
   filter_all: "전체"
   kinds:
@@ -56,6 +57,7 @@ en:
   info_links: "Links"
   team: "Team Projects"
   personal: "Personal Projects"
+  other: "Other works"
   count: ""
   filter_all: "All"
   kinds:

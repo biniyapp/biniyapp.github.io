@@ -1,0 +1,22 @@
+# Other works: 작은 실습·과제 (메인 페이지 하단 접이식 목록)
+- kind: malware
+  ko: "MalwareTech Labs 전 문제 (Strings, C2, Shellcode)"
+  en: "MalwareTech Labs, all challenges (Strings, C2, Shellcode)"
+- kind: malware
+  ko: "WannaCry 샌드박스 행위 분석 (ANY.RUN)"
+  en: "WannaCry sandbox behavior analysis (ANY.RUN)"
+- kind: report
+  ko: "winmine.exe 리버싱 (화이트햇스쿨 과제)"
+  en: "winmine.exe reverse engineering (White Hat School)"
+- kind: ctf
+  ko: "MemLabs Lab 1 (메모리 포렌식)"
+  en: "MemLabs Lab 1 (memory forensics)"
+- kind: tool
+  ko: "악성코드 분석 환경 구축 (FLARE-VM 격리, Tailscale ACL)"
+  en: "Malware lab setup (isolated FLARE-VM, Tailscale ACL)"
+- kind: tool
+  ko: "libpcap 기반 TCP/HTTP 스니퍼 (C)"
+  en: "libpcap TCP/HTTP sniffer (C)"
+- kind: study
+  ko: "Wireshark PCAP 분석 실습"
+  en: "Wireshark PCAP analysis practice"
