@@ -37,6 +37,7 @@ Gateway ──▶ Scanner ──▶ Policy Engine ──▶ Verdaccio
 ## Scanner Details
 
 ### Three tiers
+
 | Tier | Description |
 |---|---|
 | Tier1 | Metadata checks, custom Semgrep rules, GuardDog |

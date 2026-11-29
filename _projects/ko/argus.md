@@ -37,6 +37,7 @@ Gateway ──▶ Scanner ──▶ Policy Engine ──▶ Verdaccio
 ## Scanner 상세
 
 ### 3단계 구성
+
 | 단계 | 내용 |
 |---|---|
 | Tier1 | 메타데이터 검사, Semgrep 사용자 규칙, GuardDog |

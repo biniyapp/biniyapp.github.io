@@ -24,6 +24,7 @@ order: 1
 - **Malware family**: Path and behavior match public sandbox reports of the Amadey loader. Not confirmed from this dump alone.
 
 ## 2. Analysis Environment
+
 | Item | Value |
 |---|---|
 | Tools | Volatility 3 Framework 2.28.2, grep, shasum (macOS) |
@@ -32,6 +33,7 @@ order: 1
 | Automation | Custom shell script that collects plugin output into a Markdown report |
 
 ## 3. Target System
+
 | Item | Value | Evidence |
 |---|---|---|
 | OS | Windows 10 x64 (build 19041) | windows.info |
@@ -63,6 +65,7 @@ order: 1
 ## 5. Detailed Analysis
 
 ### 5-1. Process: why oneetx.exe
+
 | Observation | Meaning |
 |---|---|
 | Path `C:\Users\Tammam\AppData\Local\Temp\c3912af058\oneetx.exe` | Randomly named folder under Temp, where legitimate software is not installed |
@@ -85,6 +88,7 @@ order: 1
 This indicates a PE **unpacked in memory at runtime** rather than code loaded from the file (packing/unpacking).
 
 ### 5-3. Network: C2 traffic
+
 | Item | Value | Evidence |
 |---|---|---|
 | Connection | 10.0.85.2:55462 → 77.91.124.20:80 (CLOSED) | netscan, Owner = oneetx.exe (5896) |
@@ -107,6 +111,7 @@ Plain HTTP (port 80) requests to a PHP page are a typical pattern for loader mal
 → **Assessed as scheduled-task persistence, but no schtasks command or task file was recovered from the dump.**
 
 ### 5-5. False positives
+
 | Item | Why it looked suspicious | Assessment |
 |---|---|---|
 | malfind: RuntimeBroker.exe (5704) | Executable private region | Region is all zeros, no code or PE → **false positive** |
@@ -115,6 +120,7 @@ Plain HTTP (port 80) requests to a PHP page are a typical pattern for loader mal
 | FTK Imager.exe | Started just before acquisition | Memory acquisition tool → **responder activity** |
 
 ## 6. IOCs
+
 | Type | Value | Note |
 |---|---|---|
 | IP | `77.91.124.20` | C2 |
@@ -125,6 +131,7 @@ Plain HTTP (port 80) requests to a PHP page are a typical pattern for loader mal
 | SHA256 | `0c4f8505f12acae6e1598a2f73e64cfa8c1d0ee19841f441e77c2d7d39711f77` | Unpacked region extracted with malfind |
 
 ## 7. MITRE ATT&CK
+
 | Technique | ID | Evidence level |
 |---|---|---|
 | Obfuscated Files: Software Packing | T1027.002 | Direct (malfind) |
