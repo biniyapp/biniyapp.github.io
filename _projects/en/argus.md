@@ -4,8 +4,8 @@ summary: "White Hat School team project. A registry proxy that intercepts npm in
 type: team
 team_size: "8 members"
 role: "PM · Scanner"
-period: "2026.08 ~ TODO: end date"
-tags: ["npm", "Supply Chain Security", "Static/Dynamic Analysis", "PM"]
+period: "2026.08 ~ 2026.10"
+tags: ["npm", "Supply Chain Security", "Semgrep", "Deobfuscation", "PM"]
 cat: malware
 order: 1
 ---
@@ -13,44 +13,90 @@ order: 1
 ## Overview
 A **registry proxy** that inspects npm packages before an organization installs them, built to counter open-source supply chain attacks. It targets enterprise security staff, focuses on prevention and detection, and is scoped to the npm ecosystem.
 
-- Flow: `npm install` → Gateway / Verdaccio → package inspection → ALLOW / REVIEW / DENY → review on the Dashboard
-- Final stack: Verdaccio, Fastify Gateway, GuardDog (first-pass static analysis), Fakeium (lightweight JS dynamic sandbox), Redis/BullMQ, NestJS/PostgreSQL, React/Vite dashboard
+- Stack: NestJS (Scanner), FastAPI (Policy Engine), PostgreSQL, Next.js (Dashboard), Docker
 
 ## My Role
 Served as both **PM** and **Scanner** developer.
-- **PM**: Led schedule, role assignment, collaboration process and mentor feedback for the 8-member team
-- **Scanner**: Worked on detection logic and package analysis, and took part in the Tier 1 / Tier 2 inspection implementation
+- **PM**: Led schedule, role assignment, collaboration process and mentor feedback for an 8-member team
+- **Scanner**: Owned package detection logic and analysis; contributed to Tier1 / Tier2 inspection
 
 ## Architecture
-TODO: One architecture diagram (Gateway → Verdaccio → Scanner → Dashboard) and where the Scanner fits
+```
+npm install
+   │
+   ▼
+Gateway ──▶ Scanner ──▶ Policy Engine ──▶ Verdaccio
+              │              │
+              └──── results & evidence ────▶ Dashboard
+```
+- **Gateway**: Receives install requests and hands them to the Scanner
+- **Scanner**: Analyzes packages in stages and produces detection signals with evidence
+- **Policy Engine**: Decides whether to allow installation based on Scanner output
+- Since the Policy Engine and Dashboard consume Scanner output directly, the output format and evidence fields were agreed on before each part was implemented
 
 ## Scanner Details
-> Detailed write-up to be added by me
 
-### Design
-- Tier 1: Static analysis based on GuardDog
-- Tier 2: Dynamic verification of static findings, designed as a "static hypothesis verifier" that labels each finding CONFIRMED / NOT_OBSERVED / REFUTED
-- Dynamic analysis starts with Fakeium (logs JS API calls inside a V8 isolate); a container-based real-execution runner is planned as a later extension
+### Three tiers
+| Tier | Description |
+|---|---|
+| Tier1 | Metadata checks, custom Semgrep rules, GuardDog |
+| Tier2 | Deobfuscation (webcrack, Babel) followed by re-analysis |
+| Tier3 | LLM analysis (disabled by default; only for items passing the entry criteria) |
 
-### What I Implemented
-TODO: Items you implemented or analyzed yourself (e.g. detection logic, rules, pipeline integration)
+### What I built
+- **Custom Semgrep rules**: Detect sensitive file access, process execution, outbound network calls and combinations of them
+- **GuardDog integration** as a Tier1 signal
+- **Tier2 deobfuscation**: pipeline `restoreStrings → normalizeCode → validateRestore`
+  - webcrack: splits bundled/packed code into modules (structure stage)
+  - Babel: replaces hidden string constants with their original values on the AST and normalizes the code
+  - Only results that pass validation become evidence candidates
 
-### Problems and Solutions
-TODO: False positive / false negative cases and how they were resolved
+## Analysis & Improvements
+
+### Classifying 42 restore failures
+Opened each of the 42 Tier2 restore failures and grouped them by cause.
+
+| Cause | Count |
+|---|---|
+| Unsupported transform | 23 |
+| Dynamic code not restored | 13 |
+| Syntax / transform error | 6 |
+
+The structure (webcrack) stage did not apply to these files; the failures came from Babel's string replacement and normalization path. This breakdown set the priority for fixes.
+
+### Calibrating LLM entry criteria
+Calibrated the Tier3 (LLM) entry criteria on 20 benign and 20 malicious packages (40 total).
+
+| Condition | Tier3 entries |
+|---|---|
+| With GuardDog | 1 / 40 (2.5%) |
+| Without GuardDog | 5 / 40 (12.5%) |
+
+### Replacing an estimate with a measured result
+The first entry rate (~2.5%) used an estimated (proxy) restore state rather than an actual pipeline run, which could have made the number look better than reality. I re-measured with real pipeline results and documented what was verified and what was not.
+
+### Shrinking Tier3 input
+In a 139-package experiment, the total Tier3 input JSON was reduced by 59.3%, with code bodies unchanged and zero previously malicious input candidates dropped. (This is input JSON size, not LLM cost savings.)
 
 ## PM Work
 - **Kickoff and operations**: Ran two regular meetings a week plus weekly mentoring after kickoff
-- **Role design**: Split tracks (Gateway, Registry, Scanner, Data, etc.) according to members' experience, and adjusted the organization using team feedback
-- **Scope control**: Within a roughly 2.5-month window, limited deliverables to Verdaccio proxy + GuardDog engine + custom dashboard, excluding a custom registry, multi-ecosystem support and GNN detection
-- **Schedule**: Targeted an MVP in August, then added dynamic analysis and AI detection step by step in September
-- **Collaboration rules**: Established a main / develop / feature branch strategy, an Issue → PR → code review → merge flow, and commit conventions
+- **Role design**: Split tracks according to members' experience and adjusted the organization using team feedback (2 frontend, 2 backend, DB/infra, QA, docs)
+- **Scope control**: Within a roughly 2.5-month window, limited the deliverable scope, excluding a custom registry, multi-ecosystem support and GNN detection
+- **Collaboration rules**: Every task as an Issue with an owner → feature branch → PR with at least one code review → merge into develop; commit conventions
 - **Mentor feedback**: Reordered the design process after feedback to define threat modeling and workflows before architecture
 - **Prototype**: During research, built a Verdaccio + proxy + GuardDog prototype that intercepts install requests and allows them or blocks with 403
 
-TODO: Links to meeting notes, schedules and other evidence
-
 ## Results
-TODO: Deliverables, numbers, GitHub link
+- 30-page final report
+- Docker-based integration check: normal package install path and 401 on unauthenticated requests confirmed
+- Scanner tests: 75 suites / 1,276 tests
+- Released as open source
+
+## Limitations
+- Labels are per package, so file- or behavior-level correctness was not verified separately
+- The 40- and 139-package measurements are pilot scale
+- Malicious detection performance, real LLM quality, final Policy Engine verdicts, LLM cost and production E2E were not demonstrated in this validation
 
 ## Takeaways
-TODO: One or two lines (from both PM and Scanner perspectives)
+- **Scanner**: An install script or a network call alone does not prove a package is malicious. Building criteria from combinations of signals and their evidence, and recalibrating by breaking down why classifications failed, is the core of detection work.
+- **PM**: Even with the whole project in view, each part's difficulties only became visible from the inside. Agreeing on interfaces between parts before starting turned out to be faster overall.

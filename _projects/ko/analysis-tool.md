@@ -6,6 +6,7 @@ period: "TODO: 진행 기간"
 tags: ["자동화", "도구 개발"]
 cat: tools
 order: 5
+published: false
 ---
 
 ## 개요

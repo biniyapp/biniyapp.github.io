@@ -6,6 +6,7 @@ period: "TODO: period"
 tags: ["DFIR", "Timeline", "Log Analysis"]
 cat: dfir
 order: 1
+published: false
 ---
 
 ## Overview

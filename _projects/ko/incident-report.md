@@ -6,6 +6,7 @@ period: "TODO: 진행 기간"
 tags: ["DFIR", "타임라인", "로그 분석"]
 cat: dfir
 order: 1
+published: false
 ---
 
 ## 개요

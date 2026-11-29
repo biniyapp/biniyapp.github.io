@@ -1,24 +1,34 @@
 ---
 title: "KakaoTalk LOCO Protocol Reverse Engineering"
-summary: "Analyzed the send/receive structure of KakaoTalk's LOCO protocol with Frida and IDA"
-role: "TODO: your role"
-period: "TODO: period"
-tags: ["Reverse Engineering", "Frida", "IDA Pro"]
+summary: "Located KakaoTalk's LOCO send/receive functions with Frida and IDA, and built a BSON parser that decodes live packets"
+role: "Solo"
+tags: ["Reverse Engineering", "Frida", "IDA Pro", "Anti-debugging"]
 cat: re
 order: 6
 ---
 
 ## Overview
-TODO: Goal and target of the analysis
+Analyzed the send/receive structure of the LOCO protocol used by the KakaoTalk PC client (Windows x64), in two parts.
+- **Part 1**: Traced the call chains of the send/receive functions (`loco_send` / `loco_recv`) and wrote a 31-page report
+- **Part 2**: Built a BSON parser that locates those functions automatically and decodes packets
 
 ## Environment
-TODO: Windows x64, Frida, IDA, etc.
+- Windows x64 laptop (accessed from a MacBook via Tailscale + RDP)
+- IDA Pro, x64dbg, Frida (remote instrumentation over Tailscale)
+- Themida unpacking: `unlicense`
 
-## Analysis
-TODO: Key steps such as hooking loco_send / loco_recv
+## Process
+1. **Anti-debugging**: Themida protection blocked x64dbg, so I switched to Frida. Unpacked KakaoTalk.exe with `unlicense` for static analysis
+2. **Call chain tracing**: Hooked `WSASend` / `WSARecv` and walked up through return addresses
+   - `Thread.backtrace` produced false positives, so I replaced it with `this.returnAddress`
+3. **Static confirmation**: Followed the RTTI chain in IDA (TypeDescriptor `.?AVV2SLStage@libloco@@` → COL → vtable)
+   - `loco_send` = base + `0x1CF4720`
+   - `loco_recv` = base + `0x1CF5A40`
 
-## Result
-TODO: Packet structure findings, script links
+## Results
+- 31-page analysis report with IDA screenshots
+- `get_packet_function()`: finds the send/receive functions by RTTI memory scanning, so offsets need not be re-found per version
+- BSON parser (JS + Python): cross-checked against IDA static analysis; successfully decoded live `DECUNREAD` packets
 
 ## Takeaways
-TODO: One or two lines
+When dynamic analysis is blocked, switch tools; and a dynamic finding is only trustworthy once static analysis confirms it. Not trusting call-stack output blindly, and changing approach after finding the cause of false positives, became a lasting analysis habit.

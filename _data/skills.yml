@@ -1,9 +1,13 @@
 # 기술 스택 (실제로 써본 것만 남기기)
-# TODO: 카테고리/항목을 본인 기준으로 추가·수정
-- group_ko: "리버싱 / 분석 도구"
-  group_en: "Reverse Engineering / Tools"
-  items: ["IDA Pro", "x64dbg", "Frida"]
-# TODO: 아래 그룹을 실제 사용한 것만 골라 추가 (예시)
-# - group_ko: "언어"
-#   group_en: "Languages"
-#   items: ["C", "Python"]
+- group_ko: "리버싱 / 바이너리 분석"
+  group_en: "Reverse Engineering"
+  items: ["IDA Pro", "Ghidra", "x64dbg", "Frida"]
+- group_ko: "포렌식 / 네트워크"
+  group_en: "Forensics / Network"
+  items: ["Volatility 3", "Wireshark"]
+- group_ko: "탐지 / 정적 분석"
+  group_en: "Detection / Static Analysis"
+  items: ["Semgrep", "GuardDog", "Babel (AST)"]
+- group_ko: "언어 / 인프라"
+  group_en: "Languages / Infra"
+  items: ["C", "Python", "JavaScript", "Docker"]

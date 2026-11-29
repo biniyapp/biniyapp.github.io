@@ -6,6 +6,7 @@ period: "TODO: 기간"
 tags: ["CTF", "포렌식", "Write-up"]
 cat: dfir
 order: 2
+published: false
 ---
 
 ## 개요

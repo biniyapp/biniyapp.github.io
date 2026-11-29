@@ -6,6 +6,7 @@ period: "TODO: period"
 tags: ["CTF", "Forensics", "Write-up"]
 cat: dfir
 order: 2
+published: false
 ---
 
 ## Overview
