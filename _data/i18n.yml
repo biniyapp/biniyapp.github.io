@@ -21,6 +21,7 @@ ko:
   kinds:
     report: "분석 보고서"
     malware: "악성코드 분석"
+    tool: "도구·환경"
     ctf: "CTF"
     writeup: "Writeup"
     study: "개인 공부"
@@ -60,6 +61,7 @@ en:
   kinds:
     report: "Analysis reports"
     malware: "Malware analysis"
+    tool: "Tools"
     ctf: "CTF"
     writeup: "Writeups"
     study: "Study notes"

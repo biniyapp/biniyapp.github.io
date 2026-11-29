@@ -7,5 +7,5 @@
 - kind: study
   ko: "보안 공부 기록"
   en: "Security study notes"
-  ko_desc: "DFIR, 리버싱 등 공부한 내용을 블로그에 정리합니다 (예: 윈도우 레지스트리)"
-  en_desc: "Notes on DFIR, reverse engineering and more, posted on my blog (e.g. Windows registry)"
+  ko_desc: "윈도우 레지스트리·NTFS 아티팩트, Volatility 3 메모리 분석 등 공부한 내용을 정리합니다"
+  en_desc: "Notes on Windows registry and NTFS artifacts, Volatility 3 memory analysis and more"
