@@ -39,6 +39,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .facts-table dd { font-size: 17px; }
 .facts-table dd.inline span { margin-right: 22px; display: inline-block; }
 .facts-table dd .line { display: block; }
+.skills-rows em { font-style: normal; color: var(--graphite); display: inline-block; width: 96px; font-size: 15px; }
 
 /* 접이식 섹션 */
 .fold > summary { list-style: none; cursor: pointer; }

@@ -1,0 +1,11 @@
+# 개인 프로젝트 목록 중 티스토리 블로그로 연결되는 항목
+- kind: writeup
+  ko: "CTF·워게임 Writeup"
+  en: "CTF and wargame writeups"
+  ko_desc: "문제별 풀이 과정을 블로그에 정리합니다"
+  en_desc: "Step-by-step solutions, posted on my blog"
+- kind: study
+  ko: "보안 공부 기록"
+  en: "Security study notes"
+  ko_desc: "DFIR, 리버싱 등 공부한 내용을 블로그에 정리합니다 (예: 윈도우 레지스트리)"
+  en_desc: "Notes on DFIR, reverse engineering and more, posted on my blog (e.g. Windows registry)"
