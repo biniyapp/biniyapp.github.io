@@ -6,6 +6,11 @@ period: "2026.11"
 tags: ["DFIR", "Memory Forensics", "Volatility 3", "Timeline", "IOC"]
 cat: dfir
 order: 1
+list_title: "Incident analysis from a memory dump"
+kind: "report"
+finding: "Traced C2 traffic and re-execution of a malicious process run from Temp, and dismissed 2 of 3 alerts as false positives"
+key_num: "6"
+key_label: "IOCs"
 ---
 
 | Item | Detail |
@@ -19,6 +24,7 @@ order: 1
 > All times in this report are UTC.
 
 ## 1. Summary
+
 - **Conclusion**: `oneetx.exe`, executed from user Tammam's Temp folder, unpacked executable code in memory and communicated over HTTP with the external server `77.91.124.20`.
 - **Persistence**: The same file was re-executed under the Task Scheduler service, indicating scheduled-task persistence (no direct artifact recovered).
 - **Malware family**: Path and behavior match public sandbox reports of the Amadey loader. Not confirmed from this dump alone.
@@ -78,6 +84,7 @@ order: 1
 
 ### 5-2. Memory: unpacking artifact
 `windows.malware.malfind` flagged PID 5896's `0x400000–0x437fff` region, which met all of the following:
+
 - Protection `PAGE_EXECUTE_READWRITE` (writable and executable)
 - Private memory not backed by a file (VadS)
 - Starts with `4D 5A` (MZ header)
@@ -104,6 +111,7 @@ This indicates a PE **unpacked in memory at runtime** rather than code loaded fr
 Plain HTTP (port 80) requests to a PHP page are a typical pattern for loader malware reporting to C2 and receiving commands.
 
 ### 5-4. Persistence: scheduled-task re-execution
+
 - The second `oneetx.exe` (5480) has `svchost.exe -k netsvcs` as its parent; this group hosts the Task Scheduler (Schedule) service.
 - In public sandbox analysis, `oneetx.exe` at the same path created a task running itself every minute with `schtasks /Create /SC MINUTE /MO 1 /TN oneetx.exe`.
 - No related values were found in the Run registry keys.
@@ -140,6 +148,7 @@ Plain HTTP (port 80) requests to a PHP page are a typical pattern for loader mal
 | Scheduled Task | T1053.005 | Circumstantial (parent process + public analysis) |
 
 ## 8. Recommendations
+
 1. **Isolate**: Disconnect the host from the network
 2. **Block**: Block `77.91.124.20` at the firewall/proxy and search for other hosts that contacted it
 3. **Remove**: Delete the `oneetx` scheduled task and the `c3912af058` folder, then confirm it does not run again
@@ -147,6 +156,7 @@ Plain HTTP (port 80) requests to a PHP page are a typical pattern for loader mal
 5. **Collect more**: Acquire a disk image to identify the initial infection vector (dropper, PID 8844) and the task file
 
 ## 9. Limitations
+
 - **Memory only**: The initial infection vector (PID 8844) and on-disk task files were not examined.
 - **Timestamp inconsistencies**: Some processes predate boot, one (5480) postdates acquisition, and one socket predates its process. Ordering was not concluded from timestamps alone.
 - **No direct persistence artifact**: schtasks strings were searched in ASCII only, not UTF-16.

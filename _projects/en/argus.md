@@ -3,11 +3,21 @@ title: "Argus - npm Supply Chain Malware Detection Registry Proxy"
 summary: "White Hat School team project. A registry proxy that intercepts npm install requests, inspects packages for malicious behavior and decides allow or block"
 type: team
 team_size: "8 members"
-role: "PM · Scanner"
+role: "PM, Scanner"
 period: "2026.08 ~ 2026.10"
 tags: ["npm", "Supply Chain Security", "Semgrep", "Deobfuscation", "PM"]
 cat: malware
 order: 1
+list_title: "Argus, an npm supply chain malware detection proxy"
+context: "White Hat School 4th cohort, 8 members, PM and Scanner"
+finding: "I opened all 42 deobfuscation failures, grouped them by cause, and fixed them in that order."
+blurb: "A proxy that intercepts npm install requests and inspects packages. I owned the custom Semgrep rules and webcrack/Babel deobfuscation, and re-measured an estimated figure with real pipeline results."
+key_num: "1,276"
+key_label: "Scanner tests"
+facts:
+  - ["Report", "30-page final report"]
+  - ["Validation", "Docker integration check"]
+  - ["Release", "Open source"]
 ---
 
 ## Overview
@@ -17,6 +27,7 @@ A **registry proxy** that inspects npm packages before an organization installs 
 
 ## My Role
 Served as both **PM** and **Scanner** developer.
+
 - **PM**: Led schedule, role assignment, collaboration process and mentor feedback for an 8-member team
 - **Scanner**: Owned package detection logic and analysis; contributed to Tier1 / Tier2 inspection
 
@@ -29,6 +40,7 @@ Gateway ──▶ Scanner ──▶ Policy Engine ──▶ Verdaccio
               │              │
               └──── results & evidence ────▶ Dashboard
 ```
+
 - **Gateway**: Receives install requests and hands them to the Scanner
 - **Scanner**: Analyzes packages in stages and produces detection signals with evidence
 - **Policy Engine**: Decides whether to allow installation based on Scanner output
@@ -45,6 +57,7 @@ Gateway ──▶ Scanner ──▶ Policy Engine ──▶ Verdaccio
 | Tier3 | LLM analysis (disabled by default; only for items passing the entry criteria) |
 
 ### What I built
+
 - **Custom Semgrep rules**: Detect sensitive file access, process execution, outbound network calls and combinations of them
 - **GuardDog integration** as a Tier1 signal
 - **Tier2 deobfuscation**: pipeline `restoreStrings → normalizeCode → validateRestore`
@@ -80,6 +93,7 @@ The first entry rate (~2.5%) used an estimated (proxy) restore state rather than
 In a 139-package experiment, the total Tier3 input JSON was reduced by 59.3%, with code bodies unchanged and zero previously malicious input candidates dropped. (This is input JSON size, not LLM cost savings.)
 
 ## PM Work
+
 - **Kickoff and operations**: Ran two regular meetings a week plus weekly mentoring after kickoff
 - **Role design**: Split tracks according to members' experience and adjusted the organization using team feedback (2 frontend, 2 backend, DB/infra, QA, docs)
 - **Scope control**: Within a roughly 2.5-month window, limited the deliverable scope, excluding a custom registry, multi-ecosystem support and GNN detection
@@ -88,16 +102,19 @@ In a 139-package experiment, the total Tier3 input JSON was reduced by 59.3%, wi
 - **Prototype**: During research, built a Verdaccio + proxy + GuardDog prototype that intercepts install requests and allows them or blocks with 403
 
 ## Results
+
 - 30-page final report
 - Docker-based integration check: normal package install path and 401 on unauthenticated requests confirmed
 - Scanner tests: 75 suites / 1,276 tests
 - Released as open source
 
 ## Limitations
+
 - Labels are per package, so file- or behavior-level correctness was not verified separately
 - The 40- and 139-package measurements are pilot scale
 - Malicious detection performance, real LLM quality, final Policy Engine verdicts, LLM cost and production E2E were not demonstrated in this validation
 
 ## Takeaways
+
 - **Scanner**: An install script or a network call alone does not prove a package is malicious. Building criteria from combinations of signals and their evidence, and recalibrating by breaking down why classifications failed, is the core of detection work.
 - **PM**: Even with the whole project in view, each part's difficulties only became visible from the inside. Agreeing on interfaces between parts before starting turned out to be faster overall.

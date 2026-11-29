@@ -1,13 +1,13 @@
-# 기술 스택 (실제로 써본 것만 남기기)
-- group_ko: "리버싱 / 바이너리 분석"
-  group_en: "Reverse Engineering"
+# 기술 스택 (실제로 써본 것만)
+- group_ko: "리버싱"
+  group_en: "Reversing"
   items: ["IDA Pro", "Ghidra", "x64dbg", "Frida"]
-- group_ko: "포렌식 / 네트워크"
-  group_en: "Forensics / Network"
+- group_ko: "포렌식"
+  group_en: "Forensics"
   items: ["Volatility 3", "Wireshark"]
-- group_ko: "탐지 / 정적 분석"
-  group_en: "Detection / Static Analysis"
-  items: ["Semgrep", "GuardDog", "Babel (AST)"]
-- group_ko: "언어 / 인프라"
-  group_en: "Languages / Infra"
+- group_ko: "탐지"
+  group_en: "Detection"
+  items: ["Semgrep", "GuardDog", "Babel AST"]
+- group_ko: "언어, 인프라"
+  group_en: "Languages, infra"
   items: ["C", "Python", "JavaScript", "Docker"]

@@ -1,130 +1,108 @@
 {% comment %}
   메인 페이지 본문 (한글/영문 공용)
-  page.lang 값에 따라 문구와 프로젝트 목록이 바뀜
+  구성: 소개 → 정보 줄 → 팀 프로젝트 → 개인 프로젝트(분류 버튼) → 이력 → 기술·연락처
 {% endcomment %}
 {% assign L = page.lang %}
 {% assign t = site.data.i18n[L] %}
 {% assign items = site.projects | where: "lang", L | sort: "order" %}
+{% assign teams = items | where: "type", "team" %}
+{% assign personal = items | where_exp: "p", "p.type != 'team'" %}
+{% assign awards = site.data.awards %}
+{% assign personal_count = personal.size | plus: awards.size %}
 
-{% comment %} 프로필 사진: assets/img/profile.jpg 가 있으면 표시, 없으면 빈 자리 표시 {% endcomment %}
-{% assign photo = site.static_files | where: "path", "/assets/img/profile.jpg" | first %}
-
-<section class="hero">
-  <div class="hero-photo">
-    {% if photo %}
-    <img src="{{ '/assets/img/profile.jpg' | relative_url }}" alt="{{ t.photo_alt }}">
-    {% else %}
-    <div class="photo-empty">PHOTO</div>
-    {% endif %}
+<section class="intro">
+  <p class="intro-text">{{ t.intro }}</p>
+  <div class="info">
+    <div><span>{{ t.info_name }}</span><strong>{% if L == "en" and site.author.name_en != "" %}{{ site.author.name_en }}{% else %}{{ site.author.name_ko }}{% endif %}</strong></div>
+    <div><span>{{ t.info_school }}</span><strong>{{ t.info_school_v }}</strong></div>
+    <div><span>{{ t.info_edu }}</span><strong>{{ t.info_edu_v }}</strong></div>
+    <div><span>{{ t.info_award }}</span><strong>{{ t.info_award_v }}</strong></div>
+    <div><span>{{ t.info_links }}</span><strong><a href="https://github.com/{{ site.author.github }}">GitHub</a>, <a href="{{ site.author.blog }}">Blog</a></strong></div>
   </div>
-  <div class="hero-text">
-    <h1>{% if L == "en" and site.author.name_en != "" %}{{ site.author.name_en }}{% else %}{{ site.author.name_ko }}{% endif %}</h1>
-    <p class="tagline">{{ t.tagline }}</p>
-  </div>
-</section>
-
-<section id="about">
-  <h2>{{ t.about }}</h2>
-  <p>{{ t.about_body }}</p>
-</section>
-
-<section id="interests">
-  <h2>{{ t.interests }}</h2>
-  <ul class="tags">
-    {% for i in site.data.interests %}<li>{% if L == "en" %}{{ i.en }}{% else %}{{ i.ko }}{% endif %}</li>{% endfor %}
-  </ul>
 </section>
 
 <section id="projects">
-  <h2>{{ t.projects }}</h2>
-  {% assign teams = items | where: "type", "team" %}
-  {% assign personal = items | where_exp: "p", "p.type != 'team'" %}
-
-  {% comment %} 팀 프로젝트: 개인 프로젝트보다 위에 크게 표시 {% endcomment %}
   {% if teams.size > 0 %}
-  <h3 class="grp">{{ t.team }}</h3>
-  <div class="cards">
-    {% for p in teams %}
-    <a class="card card-team" href="{{ p.url | relative_url }}">
-      {% if p.period %}<div class="card-period">{{ p.period }}</div>{% endif %}
-      <h3>{{ p.title }}</h3>
-      <p>{{ p.summary }}</p>
-      <ul class="badges">
-        <li>{{ t.team_size }}: {{ p.team_size }}</li>
-        <li>{{ t.role }}: {{ p.role }}</li>
-      </ul>
-      {% if p.tags %}
-      <ul class="tags">{% for tag in p.tags %}<li>{{ tag }}</li>{% endfor %}</ul>
-      {% endif %}
+  <h2 class="grp">{{ t.team }}<small>{{ teams.size }}{{ t.count }}</small></h2>
+  {% for p in teams %}
+  <article class="feature">
+    <div>
+      {% if p.context %}<p class="context">{{ p.context }}</p>{% endif %}
+      <h3><a href="{{ p.url | relative_url }}">{{ p.list_title | default: p.title }}</a></h3>
+      {% if p.finding %}<p class="finding">{{ p.finding }}</p>{% endif %}
+      <p class="blurb">{{ p.blurb | default: p.summary }}</p>
+    </div>
+    <div class="facts">
+      {% if p.key_num %}<div class="big"><span class="num">{{ p.key_num }}</span><small>{{ p.key_label }}</small></div>{% endif %}
+      {% for f in p.facts %}<div class="fact"><span>{{ f[0] }}</span>{{ f[1] }}</div>{% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+  {% endif %}
+
+  <h2 class="grp">{{ t.personal }}<small>{{ personal_count }}{{ t.count }}</small></h2>
+  <div class="filters" role="group">
+    <button type="button" data-filter="all" aria-pressed="true">{{ t.filter_all }}</button>
+    <button type="button" data-filter="report" aria-pressed="false">{{ t.kinds.report }}</button>
+    <button type="button" data-filter="ctf" aria-pressed="false">{{ t.kinds.ctf }}</button>
+    <a class="ext" href="{{ site.author.blog }}">{{ t.writeup }}</a>
+  </div>
+  <div class="rows">
+    {% for p in personal %}
+    <a class="row" data-kind="{{ p.kind | default: 'report' }}" href="{{ p.url | relative_url }}">
+      <span class="kind">{{ t.kinds[p.kind] | default: t.kinds.report }}</span>
+      <div><h3>{{ p.list_title | default: p.title }}</h3><p>{{ p.finding | default: p.summary }}</p></div>
+      {% if p.key_num %}<div class="k"><b>{{ p.key_num }}</b><small>{{ p.key_label }}</small></div>{% endif %}
     </a>
     {% endfor %}
-  </div>
-  {% endif %}
-
-  {% if personal.size > 0 %}<h3 class="grp">{{ t.personal }}</h3>{% endif %}
-  {% if items.size > 0 %}
-  {% for c in site.data.categories %}
-    {% assign group = personal | where: "cat", c %}
-    {% if group.size > 0 %}
-    <h3 class="cat">{{ t.cats[c] }}</h3>
-    <div class="cards">
-      {% for p in group %}
-      <a class="card" href="{{ p.url | relative_url }}">
-      {% if p.period %}<div class="card-period">{{ p.period }}</div>{% endif %}
-        <h3>{{ p.title }}</h3>
-        <p>{{ p.summary }}</p>
-        {% if p.tags %}
-        <ul class="tags">{% for tag in p.tags %}<li>{{ tag }}</li>{% endfor %}</ul>
-        {% endif %}
-      </a>
-      {% endfor %}
+    {% for a in awards %}
+    <div class="row" data-kind="ctf">
+      <span class="kind">{{ t.kinds.ctf }}</span>
+      <div><h3>{% if L == "en" %}{{ a.en }}{% else %}{{ a.ko }}{% endif %}</h3><p>{% if L == "en" %}{{ a.en_desc }}{% else %}{{ a.ko_desc }}{% endif %}</p></div>
+      {% if a.rank %}<div class="k"><b>{{ a.rank }}</b><small>{% if L == "en" %}place{% else %}위{% endif %}</small></div>{% endif %}
     </div>
-    {% endif %}
-  {% endfor %}
-  {% else %}
-  <p>{{ t.no_projects }}</p>
-  {% endif %}
+    {% endfor %}
+  </div>
 </section>
 
 <section id="history">
-  <h2>{{ t.history }}</h2>
-  <ul class="timeline">
+  <h2 class="grp">{{ t.history }}<small>{{ site.data.history.size }}{{ t.count }}</small></h2>
+  <ul class="hist">
     {% for h in site.data.history %}
     <li>
-      {% if h.period != "" %}<span class="when">{{ h.period }}</span>{% endif %}
-      <span>{% if L == "en" %}{{ h.en }}{% else %}{{ h.ko }}{% endif %}</span>
+      <span class="d">{{ h.period }}</span>
+      <div><b>{% if L == "en" %}{{ h.en }}{% else %}{{ h.ko }}{% endif %}</b><span>{% if L == "en" %}{{ h.en_desc }}{% else %}{{ h.ko_desc }}{% endif %}</span></div>
     </li>
     {% endfor %}
   </ul>
 </section>
 
-<section id="skills">
-  <h2>{{ t.skills }}</h2>
-  {% for g in site.data.skills %}
-  <div class="skill-group">
-    <h3>{% if L == "en" %}{{ g.group_en }}{% else %}{{ g.group_ko }}{% endif %}</h3>
-    <ul class="tags">{% for i in g.items %}<li>{{ i }}</li>{% endfor %}</ul>
+<section class="foot" id="contact">
+  <div>
+    <h3>{{ t.skills }}</h3>
+    <dl>{% for g in site.data.skills %}<dt>{% if L == "en" %}{{ g.group_en }}{% else %}{{ g.group_ko }}{% endif %}</dt><dd>{{ g.items | join: ", " }}</dd>{% endfor %}</dl>
   </div>
-  {% endfor %}
+  <div>
+    <h3>{{ t.contact }}</h3>
+    <dl>
+      <dt>{{ t.email }}</dt><dd><a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></dd>
+      <dt>GitHub</dt><dd><a href="https://github.com/{{ site.author.github }}">github.com/{{ site.author.github }}</a></dd>
+      <dt>{{ t.blog }}</dt><dd><a href="{{ site.author.blog }}">{{ site.author.blog | remove: "https://" | remove: "/" }}</a></dd>
+    </dl>
+  </div>
 </section>
 
-<section id="awards">
-  <h2>{{ t.awards }}</h2>
-  <ul class="timeline">
-    {% for a in site.data.awards %}
-    <li>
-      {% if a.period != "" %}<span class="when">{{ a.period }}</span>{% endif %}
-      <span>{% if L == "en" %}{{ a.en }}{% else %}{{ a.ko }}{% endif %}</span>
-    </li>
-    {% endfor %}
-  </ul>
-</section>
-
-<section id="contact">
-  <h2>{{ t.contact }}</h2>
-  <ul class="links">
-    {% if site.author.github != "" %}<li><a href="https://github.com/{{ site.author.github }}">GitHub</a></li>{% endif %}
-    {% if site.author.blog != "" %}<li><a href="{{ site.author.blog }}">Blog</a></li>{% endif %}
-    {% if site.author.email != "" %}<li><a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></li>{% endif %}
-  </ul>
-</section>
+<script>
+// 개인 프로젝트 분류 버튼: 누른 분류만 보이게
+(function () {
+  var btns = document.querySelectorAll('.filters button');
+  var rows = document.querySelectorAll('.rows .row');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.getAttribute('data-filter');
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      rows.forEach(function (r) { r.hidden = !(f === 'all' || r.getAttribute('data-kind') === f); });
+    });
+  });
+})();
+</script>

@@ -1,4 +1,6 @@
-# 수상 내역
-- period: ""
-  ko: "KISIA CTF 본선 7위"
+# 수상 (개인 프로젝트 목록의 CTF 분류에도 표시됨)
+- ko: "KISIA CTF 본선 7위"
   en: "7th place, KISIA CTF finals"
+  ko_desc: "본선 진출 후 7위"
+  en_desc: "Qualified for the finals and placed 7th"
+  rank: "7"
