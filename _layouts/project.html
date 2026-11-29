@@ -11,9 +11,9 @@ layout: default
   <p class="summary">{{ page.summary }}</p>
 
   <dl class="meta">
-    {% if page.team_size %}<dt>{{ t.team_size }}</dt><dd>{{ page.team_size }}</dd>{% endif %}
-    {% if page.role %}<dt>{{ t.role }}</dt><dd>{{ page.role }}</dd>{% endif %}
-    {% if page.period %}<dt>{{ t.period }}</dt><dd>{{ page.period }}</dd>{% endif %}
+    {% if page.period %}<div class="meta-item"><dt>{{ t.period }}</dt><dd>{{ page.period }}</dd></div>{% endif %}
+    {% if page.role %}<div class="meta-item"><dt>{{ t.role }}</dt><dd>{{ page.role }}</dd></div>{% endif %}
+    {% if page.team_size %}<div class="meta-item"><dt>{{ t.team_size }}</dt><dd>{{ page.team_size }}</dd></div>{% endif %}
   </dl>
 
   {% if page.tags %}

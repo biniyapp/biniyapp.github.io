@@ -46,6 +46,7 @@
   <div class="cards">
     {% for p in teams %}
     <a class="card card-team" href="{{ p.url | relative_url }}">
+      {% if p.period %}<div class="card-period">{{ p.period }}</div>{% endif %}
       <h3>{{ p.title }}</h3>
       <p>{{ p.summary }}</p>
       <ul class="badges">
@@ -69,6 +70,7 @@
     <div class="cards">
       {% for p in group %}
       <a class="card" href="{{ p.url | relative_url }}">
+      {% if p.period %}<div class="card-period">{{ p.period }}</div>{% endif %}
         <h3>{{ p.title }}</h3>
         <p>{{ p.summary }}</p>
         {% if p.tags %}
