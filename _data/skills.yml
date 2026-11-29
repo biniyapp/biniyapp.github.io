@@ -1,16 +1,10 @@
-# 기술 스택 (실제로 써봤거나 학습한 도구)
-- group_ko: "리버싱"
-  group_en: "Reversing"
-  items: ["IDA Pro", "Ghidra", "x64dbg", "Frida"]
-- group_ko: "악성코드 분석"
-  group_en: "Malware Analysis"
-  items: ["Detect It Easy", "dnSpy", "PEStudio", "CFF Explorer"]
-- group_ko: "포렌식"
-  group_en: "Forensics"
-  items: ["Volatility 3", "Autopsy", "FTK Imager", "Registry Explorer", "Wireshark"]
-- group_ko: "탐지·정적분석"
-  group_en: "Detection / Static"
-  items: ["Semgrep", "GuardDog", "Babel AST"]
-- group_ko: "언어, 인프라"
-  group_en: "Languages, infra"
-  items: ["C", "Python", "JavaScript", "Docker"]
+# 기술 스택 (언어·프레임워크·인프라만)
+- group_ko: "언어"
+  group_en: "Languages"
+  items: ["C", "Python", "JavaScript"]
+- group_ko: "프레임워크"
+  group_en: "Frameworks"
+  items: ["NestJS", "FastAPI", "Next.js"]
+- group_ko: "인프라"
+  group_en: "Infra"
+  items: ["Docker", "PostgreSQL"]
