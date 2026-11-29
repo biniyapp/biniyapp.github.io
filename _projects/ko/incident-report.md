@@ -1,4 +1,5 @@
 ---
+type: personal
 title: "침해사고 분석 보고서 - 메모리 덤프 기반 악성 프로세스 추적"
 summary: "Windows 10 메모리 덤프에서 Temp 폴더 실행 악성 프로세스, C2 통신, 예약 작업 기반 재실행 정황을 찾아 타임라인과 IOC로 정리"
 role: "개인"

@@ -6,8 +6,9 @@
   ko: "WannaCry 샌드박스 행위 분석 (ANY.RUN)"
   en: "WannaCry sandbox behavior analysis (ANY.RUN)"
 - kind: report
-  ko: "winmine.exe 리버싱 (화이트햇스쿨 과제)"
-  en: "winmine.exe reverse engineering (White Hat School)"
+  page: winmine
+  ko: "지뢰게임 리버싱"
+  en: "Minesweeper reverse engineering"
 - kind: ctf
   ko: "MemLabs Lab 1 (메모리 포렌식)"
   en: "MemLabs Lab 1 (memory forensics)"

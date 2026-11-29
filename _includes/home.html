@@ -6,7 +6,7 @@
 {% assign t = site.data.i18n[L] %}
 {% assign items = site.projects | where: "lang", L | sort: "order" %}
 {% assign teams = items | where: "type", "team" %}
-{% assign personal = items | where_exp: "p", "p.type != 'team'" %}
+{% assign personal = items | where: "type", "personal" %}
 {% assign awards = site.data.awards %}
 {% assign personal_count = personal.size | plus: awards.size | plus: site.data.blog_links.size | plus: site.data.planned.size %}
 
@@ -101,7 +101,7 @@
   <summary class="grp">{{ t.other }}<small>{{ site.data.other_works.size }}{{ t.count }}</small></summary>
   <ul class="others">
     {% for o in site.data.other_works %}
-    <li><span class="kind">{{ t.kinds[o.kind] }}</span><span>{% if L == "en" %}{{ o.en }}{% else %}{{ o.ko }}{% endif %}</span></li>
+    <li><span class="kind">{{ t.kinds[o.kind] }}</span>{% if o.page %}<a href="{{ '/projects/' | append: L | append: '/' | append: o.page | append: '.html' | relative_url }}">{% if L == "en" %}{{ o.en }}{% else %}{{ o.ko }}{% endif %}</a>{% else %}<span>{% if L == "en" %}{{ o.en }}{% else %}{{ o.ko }}{% endif %}</span>{% endif %}</li>
     {% endfor %}
   </ul>
   </details>

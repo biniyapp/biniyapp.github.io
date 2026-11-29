@@ -1,4 +1,5 @@
 ---
+type: personal
 title: "Incident Analysis Report - Tracing a Malicious Process from a Memory Dump"
 summary: "Identified a malicious process running from a Temp folder, its C2 traffic and signs of scheduled-task re-execution in a Windows 10 memory dump, organized into a timeline and IOCs"
 role: "Solo"
