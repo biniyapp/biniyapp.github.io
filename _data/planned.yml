@@ -1,0 +1,11 @@
+# 개인 프로젝트 중 아직 정리 전인 항목 (목록에 '정리 중'으로 표시)
+# 정리가 끝나면 _projects/ko, _projects/en 에 페이지를 만들고 여기서 지우면 됨
+- kind: malware
+  ko: "XWorm 악성코드 분석"
+  en: "XWorm malware analysis"
+- kind: malware
+  ko: "MalwareTech Labs: Multistage"
+  en: "MalwareTech Labs: Multistage"
+- kind: ctf
+  ko: "HTB Sherlocks"
+  en: "HTB Sherlocks"

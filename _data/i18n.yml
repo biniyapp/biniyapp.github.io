@@ -20,9 +20,11 @@ ko:
   filter_all: "전체"
   kinds:
     report: "분석 보고서"
+    malware: "악성코드 분석"
     ctf: "CTF"
     writeup: "Writeup"
     study: "개인 공부"
+  wip: "정리 중"
   row_skills: "기술 스택"
   row_contact: "연락처"
   projects: "프로젝트"
@@ -57,9 +59,11 @@ en:
   filter_all: "All"
   kinds:
     report: "Analysis reports"
+    malware: "Malware analysis"
     ctf: "CTF"
     writeup: "Writeups"
     study: "Study notes"
+  wip: "In progress"
   row_skills: "Skills"
   row_contact: "Contact"
   projects: "Projects"

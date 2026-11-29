@@ -8,7 +8,7 @@
 {% assign teams = items | where: "type", "team" %}
 {% assign personal = items | where_exp: "p", "p.type != 'team'" %}
 {% assign awards = site.data.awards %}
-{% assign personal_count = personal.size | plus: awards.size | plus: site.data.blog_links.size %}
+{% assign personal_count = personal.size | plus: awards.size | plus: site.data.blog_links.size | plus: site.data.planned.size %}
 
 <section class="about" id="about">
   <div class="about-side">
@@ -59,6 +59,7 @@
   <div class="filters" role="group">
     <button type="button" data-filter="all" aria-pressed="true">{{ t.filter_all }}</button>
     <button type="button" data-filter="report" aria-pressed="false">{{ t.kinds.report }}</button>
+    <button type="button" data-filter="malware" aria-pressed="false">{{ t.kinds.malware }}</button>
     <button type="button" data-filter="ctf" aria-pressed="false">{{ t.kinds.ctf }}</button>
     <button type="button" data-filter="writeup" aria-pressed="false">{{ t.kinds.writeup }}</button>
     <button type="button" data-filter="study" aria-pressed="false">{{ t.kinds.study }}</button>
@@ -76,6 +77,13 @@
       <span class="kind">{{ t.kinds.ctf }}</span>
       <div><h3>{% if L == "en" %}{{ a.en }}{% else %}{{ a.ko }}{% endif %}</h3><p>{% if L == "en" %}{{ a.en_desc }}{% else %}{{ a.ko_desc }}{% endif %}</p></div>
       {% if a.rank %}<div class="k"><b>{{ a.rank }}</b><small>{% if L == "en" %}place{% else %}위{% endif %}</small></div>{% endif %}
+    </div>
+    {% endfor %}
+    {% for w in site.data.planned %}
+    <div class="row wip" data-kind="{{ w.kind }}">
+      <span class="kind">{{ t.kinds[w.kind] }}</span>
+      <div><h3>{% if L == "en" %}{{ w.en }}{% else %}{{ w.ko }}{% endif %}</h3></div>
+      <div class="k"><small>{{ t.wip }}</small></div>
     </div>
     {% endfor %}
     {% for b in site.data.blog_links %}

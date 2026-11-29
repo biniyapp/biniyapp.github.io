@@ -77,6 +77,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .filters .ext { margin-left: auto; font-size: 14px; }
 .row { display: grid; grid-template-columns: 110px 1fr 150px; gap: 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
 .row[hidden] { display: none; }
+.row.wip { padding: 14px 0; }
+.row.wip h3 { color: var(--graphite); font-weight: 400; margin: 0; }
 a.row:hover h3 { text-decoration: underline; }
 .row .kind { font-size: 14px; color: var(--graphite); }
 .row h3 { font-size: 19px; margin: 0 0 4px; line-height: 1.4; }
