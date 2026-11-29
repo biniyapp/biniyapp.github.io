@@ -1,120 +1,103 @@
 ---
 title: "Argus - npm Supply Chain Malware Detection Registry Proxy"
-summary: "White Hat School team project. A registry proxy that intercepts npm install requests, inspects packages for malicious behavior and decides allow or block"
+summary: "An 8-member team project: a registry proxy that intercepts npm installs to build Evidence and connect it to policy Decisions, real install control and monitoring. PM and Scanner"
 type: team
 team_size: "8 members"
 role: "PM, Scanner"
 period: "2026.08 ~ 2026.10"
-tags: ["npm", "Supply Chain Security", "Semgrep", "Deobfuscation", "PM"]
+tags: ["npm", "Supply Chain Security", "Deobfuscation", "Policy Decision", "PM"]
 cat: malware
 order: 1
 list_title: "Argus, an npm supply chain malware detection proxy"
-context: "White Hat School 4th cohort, 8 members, PM and Scanner"
-finding: "I opened all 42 deobfuscation failures, grouped them by cause, and fixed them in that order."
-blurb: "A proxy that intercepts npm install requests and inspects packages. I owned the custom Semgrep rules and webcrack/Babel deobfuscation, and re-measured an estimated figure with real pipeline results."
-key_num: "1,276"
-key_label: "Scanner tests"
+context: "Team of 8, PM and Scanner"
+finding: "Connected analysis Evidence to policy Decisions, real install control and monitoring, all traceable"
+blurb: "A platform that controls npm installs before download. I owned the Scanner's Tier2 deobfuscation and Tier3 integration, and as PM coordinated an 8-member team."
+key_num: "9"
+key_label: "integrated services"
 facts:
-  - ["Report", "30-page final report"]
-  - ["Validation", "Docker integration check"]
-  - ["Release", "Open source"]
+  - ["Validation", "Integration install E2E"]
+  - ["Deliverables", "OSS, paper, report"]
+  - ["License", "Apache 2.0"]
 ---
 
+| Item | Detail |
+|---|---|
+| Period | 2026.08.03 ~ 2026.10.17 |
+| Team | 8 members, mentor Ryu Sojun, PL Han Seungheon |
+| My role | PM · Scanner (part coordination, Tier2 deobfuscation, Tier3 integration) |
+| Stack | NestJS (Scanner), FastAPI (Policy), PostgreSQL, Next.js (Dashboard), 9 Docker services |
+| Release | [WHSProject/WHSproject-public](https://github.com/WHSProject/WHSproject-public) (Apache License 2.0) |
+
 ## Overview
-A **registry proxy** that inspects npm packages before an organization installs them, built to counter open-source supply chain attacks. It targets enterprise security staff, focuses on prevention and detection, and is scoped to the npm ecosystem.
+ARGUS is a platform that **analyzes risk and decides whether to allow an npm package before it is downloaded**. Its core contribution is not just bundling analysis tools but connecting them so everything stays traceable: **Evidence → policy Decision → real install control → history lookup**.
 
-- Stack: NestJS (Scanner), FastAPI (Policy Engine), PostgreSQL, Next.js (Dashboard), Docker
+- Developers install through the Gateway; operators review requests, decisions, evidence and history in the Dashboard.
+- Only `ACCEPT` is served; `REJECT` / `HOLD` / `REVIEW` are blocked. The LLM only assists analysis and never approves an install directly.
 
-## My Role
+## My role
 Served as both **PM** and **Scanner** developer.
 
-- **PM**: Led schedule, role assignment, collaboration process and mentor feedback for an 8-member team
-- **Scanner**: Owned package detection logic and analysis; contributed to Tier1 / Tier2 inspection
+- **PM**: part coordination, schedule, collaboration process and mentor feedback for the 8-member team
+- **Scanner**: Tier2 deobfuscation and Tier3 (contextual) integration
 
-## Architecture
+## Architecture (9 services)
+The Gateway asks the Scanner to inspect, Policy evaluates the evidence, the Gateway enforces the stored decision, and the Dashboard shows results.
+
 ```
 npm install
    │
    ▼
-Gateway ──▶ Scanner ──▶ Policy Engine ──▶ Verdaccio
-              │              │
-              └──── results & evidence ────▶ Dashboard
+Gateway ──▶ Scanner ──▶ Policy ──▶ (ACCEPT) ──▶ Verdaccio ──▶ install
+   │          │           │
+   │       Evidence     Decision
+   └──────────────┴──────────▶ Dashboard (requests, decisions, evidence, history)
+                    OSV Feed ──┘
 ```
 
-- **Gateway**: Receives install requests and hands them to the Scanner
-- **Scanner**: Analyzes packages in stages and produces detection signals with evidence
-- **Policy Engine**: Decides whether to allow installation based on Scanner output
-- Since the Policy Engine and Dashboard consume Scanner output directly, the output format and evidence fields were agreed on before each part was implemented
+Flow: **auth → request type → target resolution (dependency analysis) → new analysis → decision re-check → serve/enforce → record lookup**. Already-accepted targets are re-checked without re-analysis; only unjudged targets are analyzed anew.
 
-## Scanner Details
-
-### Three tiers
+## Scanner tiers
 
 | Tier | Description |
 |---|---|
-| Tier1 | Metadata checks, custom Semgrep rules, GuardDog |
-| Tier2 | Deobfuscation (webcrack, Babel) followed by re-analysis |
-| Tier3 | LLM analysis (disabled by default; only for items passing the entry criteria) |
+| Tier1 | Metadata checks, Custom Rules (Semgrep), GuardDog |
+| Tier2 | Deobfuscate with webcrack/Babel, then re-run static analysis |
+| Tier3 | Agent (LLM) contextual analysis — only when static results are ambiguous |
 
-### What I built
+Evidence, policy Decision and the allow/deny outcome are kept separate so the reasoning is preserved.
 
-- **Custom Semgrep rules**: Detect sensitive file access, process execution, outbound network calls and combinations of them
-- **GuardDog integration** as a Tier1 signal
-- **Tier2 deobfuscation**: pipeline `restoreStrings → normalizeCode → validateRestore`
-  - webcrack: splits bundled/packed code into modules (structure stage)
-  - Babel: replaces hidden string constants with their original values on the AST and normalizes the code
-  - Only results that pass validation become evidence candidates
+## What I built (Scanner)
 
-## Analysis & Improvements
+- **Tier2 deobfuscation**: selectively restored obfuscated files with webcrack/Babel, then re-applied Custom Rules and GuardDog to re-analyze signals hard to see in the original. Restore success, code-structure change and final verdict were tracked as separate results, and incomplete restorations were conservatively excluded.
+- **Tier3 integration**: when Tier2 results were ambiguous, connected the original/restored artifacts and related signals into the Agent input.
+- **Personal analysis work**: classified the 42 Tier2 restore failures by cause (23 unsupported transform / 13 dynamic code not restored / 6 syntax-transform errors) to prioritize fixes, and calibrated the Tier3 entry criteria on 20 benign + 20 malicious packages. In a 139-package experiment, reduced the total Tier3 input JSON by 59.3% (code bodies unchanged; this is input JSON size, not LLM cost savings).
 
-### Classifying 42 restore failures
-Opened each of the 42 Tier2 restore failures and grouped them by cause.
+## PM work
 
-| Cause | Count |
-|---|---|
-| Unsupported transform | 23 |
-| Dynamic code not restored | 13 |
-| Syntax / transform error | 6 |
+- **Part coordination**: split responsibilities across Gateway/Dashboard, DevOps/QA, Verdaccio, Scanner and Data/Policy, and agreed interfaces between parts (the shared Evidence/Decision format) before starting
+- **Collaboration rules**: Issue → feature branch → PR + code review → merge; commit conventions
+- **Mentor feedback**: reordered the design to define threat modeling and workflows before architecture
 
-The structure (webcrack) stage did not apply to these files; the failures came from Babel's string replacement and normalization path. This breakdown set the priority for fixes.
+## Four deliverables
 
-### Calibrating LLM entry criteria
-Calibrated the Tier3 (LLM) entry criteria on 20 benign and 20 malicious packages (40 total).
-
-| Condition | Tier3 entries |
-|---|---|
-| With GuardDog | 1 / 40 (2.5%) |
-| Without GuardDog | 5 / 40 (12.5%) |
-
-### Replacing an estimate with a measured result
-The first entry rate (~2.5%) used an estimated (proxy) restore state rather than an actual pipeline run, which could have made the number look better than reality. I re-measured with real pipeline results and documented what was verified and what was not.
-
-### Shrinking Tier3 input
-In a 139-package experiment, the total Tier3 input JSON was reduced by 59.3%, with code bodies unchanged and zero previously malicious input candidates dropped. (This is input JSON size, not LLM cost savings.)
-
-## PM Work
-
-- **Kickoff and operations**: Ran two regular meetings a week plus weekly mentoring after kickoff
-- **Role design**: Split tracks according to members' experience and adjusted the organization using team feedback (2 frontend, 2 backend, DB/infra, QA, docs)
-- **Scope control**: Within a roughly 2.5-month window, limited the deliverable scope, excluding a custom registry, multi-ecosystem support and GNN detection
-- **Collaboration rules**: Every task as an Issue with an owner → feature branch → PR with at least one code review → merge into develop; commit conventions
-- **Mentor feedback**: Reordered the design process after feedback to define threat modeling and workflows before architecture
-- **Prototype**: During research, built a Verdaccio + proxy + GuardDog prototype that intercepts install requests and allows them or blocks with 403
+1. **Open-source software** — custom analyzers plus Gateway/Policy/Dashboard integration, compose-based run assets, Korean/English README, released under Apache License 2.0. On 2026.10.14, anonymous access, license and baseline-version automated checks passed.
+2. **Integration install validation (2026.10.14)** — rebuilt in a separate environment; all 9 services responded.
+   - New analysis → install: `sasl-plain@0.1.0` (no prior verdict) analyzed through Tier3, `ACCEPT`ed, actually installed via npm, and re-queried
+   - Error blocking: when analysis/policy evaluation did not finish, `HOLD` was stored → Gateway re-query returned `HTTP 403`; an evaluation error never flipped to allow
+   - Request tracing: DB records of a real install matched the Dashboard display
+3. **Conference paper** — "Evidence-based platform design for open-source npm supply chain security", submitted to the 2026 Cybersecurity Paper Competition (technical track, 2026.10.17). A pilot sequentially requested 5 direct dependencies and confirmed Policy LLM calls and decision/audit records were stored (all 5 returned HTTP 200).
+4. **Malicious package report** — reported `discord-selfbot-functions@1.0.0` to npm, citing code in `index.js` that reads `Token.txt` and sends it to a fixed webhook (received by npm Support, ticket pending).
 
 ## Results
 
-- 30-page final report
-- Docker-based integration check: normal package install path and 401 on unauthenticated requests confirmed
-- Scanner tests: 75 suites / 1,276 tests
-- Released as open source
+- A working integrated platform with 9 services running from an independent build, deployed via Docker
+- Validated new analysis, evidence generation, policy decision and real install as **one request flow**
+- Extended to external review via open-source release (Apache 2.0), a paper submission and an npm malicious-package report
 
 ## Limitations
-
-- Labels are per package, so file- or behavior-level correctness was not verified separately
-- The 40- and 139-package measurements are pilot scale
-- Malicious detection performance, real LLM quality, final Policy Engine verdicts, LLM cost and production E2E were not demonstrated in this validation
+ARGUS **distinguishes install-control (blocking) success from malicious-detection success**. This validation demonstrated that analysis connects seamlessly to policy, install and monitoring; detection rate, accuracy and real LLM quality were not demonstrated in this scope. Verdict-quality evaluation and broader benign-package compatibility are future work.
 
 ## Takeaways
 
-- **Scanner**: An install script or a network call alone does not prove a package is malicious. Building criteria from combinations of signals and their evidence, and recalibrating by breaking down why classifications failed, is the core of detection work.
-- **PM**: Even with the whole project in view, each part's difficulties only became visible from the inside. Agreeing on interfaces between parts before starting turned out to be faster overall.
+- **Scanner**: an install script or outbound signal alone does not prove a package is malicious. Building criteria from combinations of signals and evidence, and recalibrating by breaking down restore failures, is the core of detection work.
+- **PM**: even with the whole project in view, each part's difficulties only showed from inside. Agreeing on interfaces (a shared data format) before starting was faster overall.

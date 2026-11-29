@@ -1,12 +1,17 @@
 ---
 title: "Minesweeper Reverse Engineering - Tracing Mine Placement and Patching It Out"
 summary: "Traced the mine-placement code in Windows Minesweeper (winmine.exe) back from its rand calls, then patched a single instruction so no mines are placed"
-type: other
+type: personal
 role: "Solo"
 period: "2026.07"
 tags: ["Reverse Engineering", "IDA Pro", "x32dbg", "Binary Patching"]
+list_title: "Minesweeper reverse engineering (binary patch)"
+kind: "report"
+finding: "Traced mine placement back from rand, then a 3-byte NOP patch left zero mines"
+key_num: "3"
+key_label: "patched bytes"
 cat: re
-order: 20
+order: 7
 ---
 
 ## Overview

@@ -1,12 +1,17 @@
 ---
 title: "지뢰게임 리버싱 - 지뢰 배치 코드 추적과 바이너리 패치"
 summary: "윈도우 지뢰찾기(winmine.exe)에서 지뢰를 배치하는 코드를 rand 호출부터 역추적해 찾고, 명령어 하나를 패치해 지뢰가 생기지 않게 만들기"
-type: other
+type: personal
 role: "개인"
 period: "2026.07"
 tags: ["리버싱", "IDA Pro", "x32dbg", "바이너리 패치"]
+list_title: "지뢰게임 리버싱 (바이너리 패치)"
+kind: "report"
+finding: "지뢰 배치 코드를 rand 호출부터 역추적해 찾고, 명령어 3바이트 NOP 패치로 지뢰 0개"
+key_num: "3"
+key_label: "패치 바이트"
 cat: re
-order: 20
+order: 7
 ---
 
 ## 개요

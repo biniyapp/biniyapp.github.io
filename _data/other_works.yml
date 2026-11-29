@@ -1,9 +1,5 @@
 # Other works: 작은 실습·과제 (메인 페이지 하단 접이식 목록)
 # page: 값이 있으면 상세 페이지로 링크됨
-- kind: report
-  page: winmine
-  ko: "지뢰게임 리버싱"
-  en: "Minesweeper reverse engineering"
 - kind: tool
   page: pcap-sniffer
   ko: "libpcap TCP/HTTP 스니퍼 (C)"

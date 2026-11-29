@@ -33,6 +33,20 @@
   </div>
 </section>
 
+<section id="history">
+  <details class="fold" open>
+  <summary class="grp">{{ t.history }}<small>{{ site.data.history.size }}{{ t.count }}</small></summary>
+  <ul class="hist">
+    {% for h in site.data.history %}
+    <li>
+      <span class="d">{{ h.period }}</span>
+      <div><b>{% if L == "en" %}{{ h.en }}{% else %}{{ h.ko }}{% endif %}</b><span>{% if L == "en" %}{{ h.en_desc }}{% else %}{{ h.ko_desc }}{% endif %}</span></div>
+    </li>
+    {% endfor %}
+  </ul>
+  </details>
+</section>
+
 <section id="projects">
   {% if teams.size > 0 %}
   <details class="fold" open>
@@ -102,20 +116,6 @@
   <ul class="others">
     {% for o in site.data.other_works %}
     <li><span class="kind">{{ t.kinds[o.kind] }}</span>{% if o.page %}<a href="{{ '/projects/' | append: L | append: '/' | append: o.page | append: '.html' | relative_url }}">{% if L == "en" %}{{ o.en }}{% else %}{{ o.ko }}{% endif %}</a>{% else %}<span>{% if L == "en" %}{{ o.en }}{% else %}{{ o.ko }}{% endif %}</span>{% endif %}</li>
-    {% endfor %}
-  </ul>
-  </details>
-</section>
-
-<section id="history">
-  <details class="fold">
-  <summary class="grp">{{ t.history }}<small>{{ site.data.history.size }}{{ t.count }}</small></summary>
-  <ul class="hist">
-    {% for h in site.data.history %}
-    <li>
-      <span class="d">{{ h.period }}</span>
-      <div><b>{% if L == "en" %}{{ h.en }}{% else %}{{ h.ko }}{% endif %}</b><span>{% if L == "en" %}{{ h.en_desc }}{% else %}{{ h.ko_desc }}{% endif %}</span></div>
-    </li>
     {% endfor %}
   </ul>
   </details>

@@ -1,12 +1,15 @@
-# 기술 스택 (실제로 써본 것만)
+# 기술 스택 (실제로 써봤거나 학습한 도구)
 - group_ko: "리버싱"
   group_en: "Reversing"
   items: ["IDA Pro", "Ghidra", "x64dbg", "Frida"]
+- group_ko: "악성코드 분석"
+  group_en: "Malware Analysis"
+  items: ["Detect It Easy", "dnSpy", "PEStudio", "CFF Explorer"]
 - group_ko: "포렌식"
   group_en: "Forensics"
-  items: ["Volatility 3", "Wireshark"]
-- group_ko: "탐지"
-  group_en: "Detection"
+  items: ["Volatility 3", "Autopsy", "FTK Imager", "Registry Explorer", "Wireshark"]
+- group_ko: "탐지·정적분석"
+  group_en: "Detection / Static"
   items: ["Semgrep", "GuardDog", "Babel AST"]
 - group_ko: "언어, 인프라"
   group_en: "Languages, infra"
