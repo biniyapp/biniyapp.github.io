@@ -1,6 +1,6 @@
 {% comment %}
   메인 페이지 본문 (한글/영문 공용)
-  구성: 소개 → 정보 줄 → 팀 프로젝트 → 개인 프로젝트(분류 버튼) → 이력 → 기술·연락처
+  구성: About(사진·정보) → 팀 프로젝트 → 개인 프로젝트(분류 버튼) → 이력 → 기술 스택, 섹션은 접이식
 {% endcomment %}
 {% assign L = page.lang %}
 {% assign t = site.data.i18n[L] %}
@@ -10,20 +10,34 @@
 {% assign awards = site.data.awards %}
 {% assign personal_count = personal.size | plus: awards.size %}
 
-<section class="intro">
-  <p class="intro-text">{{ t.intro }}</p>
-  <div class="info">
-    <div><span>{{ t.info_name }}</span><strong>{% if L == "en" and site.author.name_en != "" %}{{ site.author.name_en }}{% else %}{{ site.author.name_ko }}{% endif %}</strong></div>
-    <div><span>{{ t.info_school }}</span><strong>{{ t.info_school_v }}</strong></div>
-    <div><span>{{ t.info_edu }}</span><strong>{{ t.info_edu_v }}</strong></div>
-    <div><span>{{ t.info_award }}</span><strong>{{ t.info_award_v }}</strong></div>
-    <div><span>{{ t.info_links }}</span><strong><a href="https://github.com/{{ site.author.github }}">GitHub</a>, <a href="{{ site.author.blog }}">Blog</a></strong></div>
+<section class="about" id="about">
+  <div class="about-side">
+    <img class="photo" src="{{ '/assets/img/profile.jpg' | relative_url }}" alt="{{ site.author.name_ko }}">
+    <ul class="links">
+      <li><a href="https://github.com/{{ site.author.github }}">GitHub</a></li>
+      <li><a href="{{ site.author.blog }}">{{ t.blog }}</a></li>
+      <li><a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></li>
+    </ul>
+  </div>
+  <div class="about-main">
+    <h1>{% if L == "en" and site.author.name_en != "" %}{{ site.author.name_en }}{% else %}{{ site.author.name_ko }}{% endif %}</h1>
+    <p class="subtitle">{{ t.subtitle }}</p>
+    <p class="school">{{ t.about_school }}</p>
+    <dl class="facts-table">
+      <dt>{{ t.row_interests }}</dt>
+      <dd class="inline">{% for i in site.data.interests %}<span>{% if L == "en" %}{{ i.en }}{% else %}{{ i.ko }}{% endif %}</span>{% endfor %}</dd>
+      <dt>{{ t.row_awards }}</dt>
+      <dd>{% for a in site.data.awards %}<span class="line">{% if L == "en" %}{{ a.en }}{% else %}{{ a.ko }}{% endif %}</span>{% endfor %}</dd>
+      <dt>{{ t.row_edu }}</dt>
+      <dd class="inline">{% for h in site.data.history %}<span>{% if L == "en" %}{{ h.short_en }}{% else %}{{ h.short_ko }}{% endif %}</span>{% endfor %}</dd>
+    </dl>
   </div>
 </section>
 
 <section id="projects">
   {% if teams.size > 0 %}
-  <h2 class="grp">{{ t.team }}<small>{{ teams.size }}{{ t.count }}</small></h2>
+  <details class="fold" open>
+  <summary class="grp">{{ t.team }}<small>{{ teams.size }}{{ t.count }}</small></summary>
   {% for p in teams %}
   <article class="feature">
     <div>
@@ -38,9 +52,11 @@
     </div>
   </article>
   {% endfor %}
+  </details>
   {% endif %}
 
-  <h2 class="grp">{{ t.personal }}<small>{{ personal_count }}{{ t.count }}</small></h2>
+  <details class="fold" open>
+  <summary class="grp">{{ t.personal }}<small>{{ personal_count }}{{ t.count }}</small></summary>
   <div class="filters" role="group">
     <button type="button" data-filter="all" aria-pressed="true">{{ t.filter_all }}</button>
     <button type="button" data-filter="report" aria-pressed="false">{{ t.kinds.report }}</button>
@@ -63,10 +79,12 @@
     </div>
     {% endfor %}
   </div>
+  </details>
 </section>
 
 <section id="history">
-  <h2 class="grp">{{ t.history }}<small>{{ site.data.history.size }}{{ t.count }}</small></h2>
+  <details class="fold">
+  <summary class="grp">{{ t.history }}<small>{{ site.data.history.size }}{{ t.count }}</small></summary>
   <ul class="hist">
     {% for h in site.data.history %}
     <li>
@@ -75,24 +93,27 @@
     </li>
     {% endfor %}
   </ul>
+  </details>
 </section>
 
-<section class="foot" id="contact">
-  <div>
-    <h3>{{ t.skills }}</h3>
-    <dl>{% for g in site.data.skills %}<dt>{% if L == "en" %}{{ g.group_en }}{% else %}{{ g.group_ko }}{% endif %}</dt><dd>{{ g.items | join: ", " }}</dd>{% endfor %}</dl>
-  </div>
-  <div>
-    <h3>{{ t.contact }}</h3>
-    <dl>
-      <dt>{{ t.email }}</dt><dd><a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a></dd>
-      <dt>GitHub</dt><dd><a href="https://github.com/{{ site.author.github }}">github.com/{{ site.author.github }}</a></dd>
-      <dt>{{ t.blog }}</dt><dd><a href="{{ site.author.blog }}">{{ site.author.blog | remove: "https://" | remove: "/" }}</a></dd>
-    </dl>
-  </div>
+<section id="skills">
+  <details class="fold">
+  <summary class="grp">{{ t.skills }}<small></small></summary>
+  <dl class="skills">{% for g in site.data.skills %}<dt>{% if L == "en" %}{{ g.group_en }}{% else %}{{ g.group_ko }}{% endif %}</dt><dd>{{ g.items | join: ", " }}</dd>{% endfor %}</dl>
+  </details>
 </section>
 
 <script>
+// 메뉴로 접힌 섹션에 이동하면 자동으로 펼치기
+(function () {
+  function openTarget() {
+    var el = location.hash && document.querySelector(location.hash);
+    var d = el && el.querySelector('details');
+    if (d) d.open = true;
+  }
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+})();
 // 개인 프로젝트 분류 버튼: 누른 분류만 보이게
 (function () {
   var btns = document.querySelectorAll('.filters button');

@@ -26,17 +26,32 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .site-header nav a:hover { color: var(--ink); }
 .site-header nav a.lang { color: var(--ink); text-decoration: underline; }
 
-/* 소개 + 정보 줄 */
-.intro { padding: 48px 0 0; }
-.intro-text { font-size: 34px; line-height: 1.45; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 44px; max-width: 22em; }
-.info { display: grid; grid-template-columns: .8fr 1.3fr 1.3fr 1.1fr 1fr; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.info div { padding: 14px 16px 16px; border-right: 1px solid var(--rule); }
-.info div:last-child { border-right: none; }
-.info span { display: block; font-size: 13px; color: var(--graphite); }
-.info strong { font-size: 16px; }
+/* About: 사진 + 정보 표 */
+.about { display: grid; grid-template-columns: 240px 1fr; gap: 56px; padding: 40px 0 8px; }
+.photo { width: 240px; aspect-ratio: 4 / 5; object-fit: cover; display: block; border: 1px solid var(--rule); }
+.links { list-style: none; padding: 0; margin: 18px 0 0; font-size: 15px; line-height: 2; }
+.about-main h1 { font-size: 52px; line-height: 1.1; letter-spacing: -0.03em; margin: 8px 0 18px; }
+.subtitle { font-size: 20px; margin: 0; }
+.school { font-size: 15px; color: var(--graphite); margin: 4px 0 24px; }
+.facts-table { display: grid; grid-template-columns: 120px 1fr; margin: 0; border-top: 1px solid var(--ink); }
+.facts-table dt, .facts-table dd { padding: 14px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.facts-table dt { font-size: 14px; color: var(--graphite); padding-top: 17px; }
+.facts-table dd { font-size: 17px; }
+.facts-table dd.inline span { margin-right: 22px; display: inline-block; }
+.facts-table dd .line { display: block; }
+
+/* 접이식 섹션 */
+.fold > summary { list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary small::after { content: "  +"; font-size: 20px; color: var(--ink); }
+.fold[open] > summary small::after { content: "  −"; }
+.fold > summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.skills { display: grid; grid-template-columns: 130px 1fr; gap: 0; margin: 0; }
+.skills dt, .skills dd { padding: 12px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.skills dt { color: var(--graphite); font-size: 15px; }
 
 /* 섹션 제목 */
-.grp { display: flex; justify-content: space-between; align-items: baseline; margin: 80px 0 0; padding-bottom: 12px; border-bottom: 3px solid var(--ink); font-size: 30px; letter-spacing: -0.02em; }
+.grp { font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; margin: 64px 0 0; padding-bottom: 12px; border-bottom: 3px solid var(--ink); font-size: 30px; letter-spacing: -0.02em; }
 .grp small { font-size: 15px; font-weight: 400; color: var(--graphite); }
 
 /* 팀 프로젝트: 대표작 블록 */
@@ -76,7 +91,7 @@ a.row:hover h3 { text-decoration: underline; }
 .hist b { display: block; font-size: 17px; }
 .hist li span:not(.d) { font-size: 15px; color: #333; }
 
-/* 기술, 연락처 */
+/* (구) 기술, 연락처 */
 .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 64px 0 40px; }
 .foot h3 { font-size: 15px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
 .foot dl { display: grid; grid-template-columns: 96px 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }
@@ -121,9 +136,10 @@ a.row:hover h3 { text-decoration: underline; }
 /* 모바일 */
 @media (max-width: 760px) {
   .wrap { padding: 0 20px; }
-  .intro-text { font-size: 24px; }
-  .info { grid-template-columns: 1fr 1fr; }
-  .info div { border-bottom: 1px solid var(--rule); }
+  .about { grid-template-columns: 1fr; gap: 24px; }
+  .photo { width: 160px; }
+  .about-main h1 { font-size: 38px; }
+  .facts-table { grid-template-columns: 96px 1fr; }
   .grp { font-size: 24px; margin-top: 56px; }
   .feature { grid-template-columns: 1fr; gap: 24px; }
   .feature h3 { font-size: 22px; }
@@ -135,3 +151,5 @@ a.row:hover h3 { text-decoration: underline; }
   .project h1 { font-size: 26px; }
   .body table { display: block; overflow-x: auto; }
 }
+
+#skills { padding-bottom: 48px; }
