@@ -156,7 +156,19 @@ Plain HTTP (port 80) requests to a PHP page are a typical pattern for loader mal
 4. **Reset credentials**: Loaders often fetch info-stealers, so reset passwords saved in the browser
 5. **Collect more**: Acquire a disk image to identify the initial infection vector (dropper, PID 8844) and the task file
 
-## 9. Limitations
+## 9. Detection Rules
+
+I turned three observed behaviors into Sigma rules. Repository: [biniyapp/detection-rules](https://github.com/biniyapp/detection-rules)
+
+| Rule | Log | Behavior | Basis |
+|---|---|---|---|
+| Executable in Temp registers a per-minute scheduled task | Sysmon EID 1 | `schtasks /create ... minute` targeting `\AppData\Local\Temp\` | 5-4 (public analysis) |
+| Executable in Temp spawns rundll32 with no arguments | Sysmon EID 1 | Parent in Temp, no `,` argument on `rundll32.exe` | 5-1 (pstree) |
+| Executable in Temp connects out on port 80 | Sysmon EID 3 | Image in Temp, private ranges excluded, destination port 80 | 5-3 (netscan) |
+
+I validated syntax with `sigma check` and confirmed the rules convert to Splunk queries. **I did not measure detection or false-positive rates against real event logs**, so the conditions and exclusions are drafts inferred from this case.
+
+## 10. Limitations
 
 - **Memory only**: The initial infection vector (PID 8844) and on-disk task files were not examined.
 - **Timestamp inconsistencies**: Some processes predate boot, one (5480) postdates acquisition, and one socket predates its process. Ordering was not concluded from timestamps alone.
