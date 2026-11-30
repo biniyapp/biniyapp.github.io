@@ -1,20 +1,20 @@
 ---
-title: "XWorm RAT Malware Analysis (in progress)"
+title: "XWorm RAT Malware Analysis"
 summary: "Static and dynamic analysis in dnSpy of a real XWorm RAT sample disguised as an Adobe installer: anti-analysis checks, scheduled-task persistence and configuration encryption"
 type: personal
 role: "Solo"
-period: "2026.11 ~ ongoing"
+period: "2026.11"
 tags: ["Malware Analysis", ".NET", "dnSpy", "RAT", "FLARE-VM"]
 cat: malware
-order: 2
-list_title: "XWorm RAT malware analysis (in progress)"
+order: 8
+list_title: "XWorm RAT malware analysis"
 kind: "malware"
 finding: "Bypassed 5 anti-analysis checks in the debugger to confirm scheduled-task persistence, and identified AES-256 config encryption"
 key_num: "5"
 key_label: "anti-analysis checks"
 ---
 
-> Target: CyberDefenders [XWorm Lab](https://cyberdefenders.org/blueteam-ctf-challenges/xworm/). This is a real in-the-wild sample, analyzed only in a network-isolated VM. **Config decryption (C2 address etc.) is still in progress.**
+> Target: CyberDefenders [XWorm Lab](https://cyberdefenders.org/blueteam-ctf-challenges/xworm/). This is a real in-the-wild sample, analyzed only in a network-isolated VM. **I did not finish the config decryption (C2 address etc.); it is listed under Limitations.**
 
 | Item | Detail |
 |---|---|
@@ -123,9 +123,9 @@ Reading the decryption routine for config values (file names, C2 address, etc.) 
 ![Figure 10. Config decryption function](/assets/img/xworm/xworm-5-decrypt-func.png)
 *Figure 10. The decryption function: `RijndaelManaged`, `MD5CryptoServiceProvider`, two `Array.Copy` calls, `CipherMode.ECB` and `FromBase64String`*
 
-Reimplementing this in Python decrypts every config value at once without the debugger; that is the next step.
+Reimplementing this in Python decrypts every config value at once without the debugger, but I did not implement it this time.
 
-## 6. IOCs so far
+## 6. Confirmed IOCs
 
 | Type | Value |
 |---|---|
@@ -135,11 +135,11 @@ Reimplementing this in Python decrypts every config value at once without the de
 | Startup | Code writing to `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` seen (not verified by execution) |
 | Disguise | Company `Adobe Inc.`, Product `Adobe Installer` |
 
-## Takeaways so far
+## Takeaways
 
 - **Obfuscation only hides names.** Class and method names were unreadable, but built-in .NET APIs such as `Environment.FailFast`, `ProcessStartInfo("schtasks.exe")` and `RijndaelManaged` stayed visible. Walking back from a result handler like `FailFast` worked better than trying to decode names, and that is how I found the five checks.
 - **The tool's search mode decides what you see.** The same `schtasks` gave 0 hits in one mode and 2 in another. No result does not mean absent from the code; check the search settings first. I did not confirm the exact internal cause.
-- **There are two ways to get the same value.** This time I read what the sample decrypted in the debugger: fast, but it requires execution. Reimplementing the decryption is safer and reusable for other values, so it is the next step. I now have a way to choose between them: risk versus reusability.
+- **There are two ways to get the same value.** This time I read what the sample decrypted in the debugger: fast, but it requires execution. Reimplementing the decryption is safer and reusable for other values, so I left it as remaining work. I now have a way to choose between them: risk versus reusability.
 - **Much of the time went to environment problems.** The `.malware` extension, a file lock and a 32/64-bit mismatch blocked debugging several times. I should read the official instructions and environment requirements before starting.
 - **Running a sample needs a procedure.** Network isolation and a snapshot first, then read the value at a breakpoint right before the dangerous call (`Process.Start`), stop immediately and restore. Deciding how far execution may go is the core of dynamic analysis.
 - **Detection labels are hints.** Vendors labeled the same hash differently; the final call has to come from the code.
@@ -164,7 +164,7 @@ Reimplementing this in Python decrypts every config value at once without the de
 
 - Many of the tools were new to me, so I worked with an AI assistant and got help with tool operation and interpreting hints.
 
-## Next steps
+## Remaining work
 
 1. Decrypt the config in Python to get the C2, port and file names, and cross-check against the value read in the debugger (`WmiPrvSE`)
 2. Confirm in code the startup registration, sandbox-detection DLL, hidden registry keys, process protection and keyboard hooking

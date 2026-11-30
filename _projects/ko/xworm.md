@@ -1,20 +1,20 @@
 ---
-title: "XWorm RAT 악성코드 분석 (진행 중)"
+title: "XWorm RAT 악성코드 분석"
 summary: "Adobe 설치 파일로 위장한 실제 XWorm RAT 샘플을 dnSpy로 정적·동적 분석해 안티 분석 검사, 예약 작업 지속성, 설정 암호화 방식을 확인"
 type: personal
 role: "개인"
-period: "2026.11 ~ 진행 중"
+period: "2026.11"
 tags: ["악성코드 분석", ".NET", "dnSpy", "RAT", "FLARE-VM"]
 cat: malware
-order: 2
-list_title: "XWorm RAT 악성코드 분석 (진행 중)"
+order: 8
+list_title: "XWorm RAT 악성코드 분석"
 kind: "malware"
 finding: "안티 분석 검사 5개를 디버거로 우회해 예약 작업 지속성을 확인하고, AES-256 설정 암호화 방식을 파악"
 key_num: "5"
 key_label: "안티 분석 검사"
 ---
 
-> 분석 대상: CyberDefenders [XWorm Lab](https://cyberdefenders.org/blueteam-ctf-challenges/xworm/). 실제로 유포된 샘플이며, 분석은 네트워크를 격리한 VM에서만 했습니다. **설정값 복호화(C2 주소 등)는 아직 진행 중입니다.**
+> 분석 대상: CyberDefenders [XWorm Lab](https://cyberdefenders.org/blueteam-ctf-challenges/xworm/). 실제로 유포된 샘플이며, 분석은 네트워크를 격리한 VM에서만 했습니다. **설정값 복호화(C2 주소 등)는 끝내지 못했고, 한계에 따로 적었습니다.**
 
 | 항목 | 내용 |
 |---|---|
@@ -123,9 +123,9 @@ Environment.FailFast(null);   ← 하나라도 걸리면 즉시 종료
 ![그림 10. 설정 복호화 함수](/assets/img/xworm/xworm-5-decrypt-func.png)
 *그림 10. `RijndaelManaged`, `MD5CryptoServiceProvider`, `Array.Copy` 2회, `CipherMode.ECB`, `FromBase64String`으로 이어지는 복호화 함수*
 
-이 구조를 Python으로 재현하면 디버거 없이 모든 설정값을 한 번에 풀 수 있어, 다음 단계로 진행 중입니다.
+이 구조를 Python으로 재현하면 디버거 없이 모든 설정값을 한 번에 풀 수 있지만, 이번에는 구현하지 못했습니다.
 
-## 6. 현재까지의 IOC
+## 6. 확인한 IOC
 
 | 유형 | 값 |
 |---|---|
@@ -135,11 +135,11 @@ Environment.FailFast(null);   ← 하나라도 걸리면 즉시 종료
 | 시작 프로그램 | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run`에 쓰는 코드 확인 (실행 검증 전) |
 | 위장 정보 | Company `Adobe Inc.`, Product `Adobe Installer` |
 
-## 지금까지 배운 점
+## 배운 점
 
 - **난독화는 이름만 가립니다.** 클래스·메서드 이름은 읽을 수 없었지만 `Environment.FailFast`, `ProcessStartInfo("schtasks.exe")`, `RijndaelManaged` 같은 .NET 내장 API는 그대로 남아 있었습니다. 이름을 해독하기보다 `FailFast`처럼 **결과가 모이는 지점에서 거꾸로 올라가는 편**이 효율적이었고, 안티 분석 검사 5개도 그렇게 찾았습니다.
 - **도구의 검색 모드가 결과를 좌우합니다.** 같은 `schtasks`가 한 모드에서는 0건, 다른 모드에서는 2건이었습니다. 결과가 없다고 코드에 없는 것은 아니며, 먼저 검색 설정을 의심해야 합니다. 정확한 내부 원인은 확인하지 못했습니다.
-- **같은 값을 얻는 길이 둘입니다.** 이번에는 디버거로 샘플이 복호화한 결과를 읽었습니다. 빠르지만 실행이 필요합니다. 복호화 로직을 직접 재현하면 안전하고 다른 설정값에도 재사용할 수 있어, 다음 단계로 잡았습니다. 위험도와 재사용성으로 방식을 고르는 기준이 생겼습니다.
+- **같은 값을 얻는 길이 둘입니다.** 이번에는 디버거로 샘플이 복호화한 결과를 읽었습니다. 빠르지만 실행이 필요합니다. 복호화 로직을 직접 재현하면 안전하고 다른 설정값에도 재사용할 수 있어, 남은 과제로 두었습니다. 위험도와 재사용성으로 방식을 고르는 기준이 생겼습니다.
 - **분석 시간의 상당 부분이 환경 문제였습니다.** 확장자(`.malware`), 파일 점유, 32/64비트 불일치로 디버깅이 몇 차례 막혔습니다. 시작 전에 공식 안내와 환경 요건부터 읽는 습관이 필요합니다.
 - **실행하는 분석에는 절차가 필요합니다.** 네트워크 격리와 스냅샷을 준비하고, 위험한 동작 직전(`Process.Start`)의 중단점에서 값만 읽은 뒤 즉시 중지하고 복원했습니다. "어디까지 실행해도 되는가"를 먼저 정하는 것이 동적 분석의 핵심이라고 느꼈습니다.
 - **탐지 라벨은 참고 자료입니다.** 같은 해시에 업체별 라벨이 갈려, 최종 판단은 코드로 해야 합니다.
@@ -164,7 +164,7 @@ Environment.FailFast(null);   ← 하나라도 걸리면 즉시 종료
 
 - 처음 쓰는 도구가 많아 AI 어시스턴트와 대화하며 진행했고, 도구 조작과 힌트 해석에서 도움을 받았습니다.
 
-## 다음 단계
+## 남은 과제
 
 1. Python으로 설정을 복호화해 C2, 포트, 파일명을 확보하고, 디버거로 읽은 값(`WmiPrvSE`)과 교차 검증
 2. 시작 프로그램 등록, 샌드박스 탐지 DLL, 숨김 레지스트리, 프로세스 보호, 키보드 후킹 기능을 코드에서 확인
