@@ -67,7 +67,7 @@ Written for the HTB Sherlock Unit42 analysis, so Sysmon logs can be read on a Ma
 | Process | Count events per ID, extract key fields per ID (process, command line, file, domain, IP), sort by time |
 | Output | `unit42_report.md` (count per ID, chronological event table) |
 
-The script is written; results from applying it to Unit42 are still being organized.
+The script is written; I did not write up the analysis results separately.
 
 ## Limitations and next steps
 

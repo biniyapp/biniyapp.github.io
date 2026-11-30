@@ -1,5 +1,3 @@
 # 개인 프로젝트 중 아직 정리 전인 큰 항목 (목록에 '정리 중'으로 표시)
 # 정리가 끝나면 _projects/ko, _projects/en 에 페이지를 만들고 여기서 지우면 됨
-- kind: report
-  ko: "HTB Sherlock Unit42 (Sysmon 로그 분석)"
-  en: "HTB Sherlock Unit42 (Sysmon log analysis)"
+[]
