@@ -14,7 +14,7 @@ key_num: "5"
 key_label: "anti-analysis checks"
 ---
 
-> Target: CyberDefenders [XWorm Lab](https://cyberdefenders.org/blueteam-ctf-challenges/xworm/). This is a real in-the-wild sample, analyzed only in a network-isolated VM. **Config decryption (C2 address etc.) is still in progress.**
+> Target: an XWorm RAT sample disguised as an Adobe installer (SHA256 in the table below). This is a real in-the-wild sample, analyzed only in a network-isolated VM. **Config decryption (C2 address etc.) is still in progress.**
 
 | Item | Detail |
 |---|---|
@@ -106,7 +106,7 @@ Elsewhere in the same method there is code that writes a value of the same name 
 | File-in-use error when debugging | Probably a conflict with the file open for static analysis (**inferred**; the `.malware` extension may have played a part) | Used a separate `.exe` copy (same hash) |
 | Bitness mismatch warning | 32-bit dnSpy tried to debug a 64-bit process | Ran 64-bit dnSpy |
 
-The second and third problems look like environment issues I would have avoided by following the official walkthrough, which says to rename the sample to `.exe` before analysis. I checked that later.
+The second problem looks like an environment issue I could have avoided by renaming the sample to `.exe` before analysis. I learned that later.
 
 ![Figure 8. Search results by mode](/assets/img/xworm/xworm-4-search-modes.png)
 *Figure 8. With `Search For` set to `All of the above`, the `schtasks` search is empty. Switching to `Number/String` finds `schtasks` inside method bodies, as in Figure 5*
@@ -140,7 +140,7 @@ Reimplementing this in Python decrypts every config value at once without the de
 - **Obfuscation only hides names.** Class and method names were unreadable, but built-in .NET APIs such as `Environment.FailFast`, `ProcessStartInfo("schtasks.exe")` and `RijndaelManaged` stayed visible. Walking back from a result handler like `FailFast` worked better than trying to decode names, and that is how I found the five checks.
 - **The tool's search mode decides what you see.** The same `schtasks` gave 0 hits in one mode and 2 in another. No result does not mean absent from the code; check the search settings first. I did not confirm the exact internal cause.
 - **There are two ways to get the same value.** This time I read what the sample decrypted in the debugger: fast, but it requires execution. Reimplementing the decryption is safer and reusable for other values, so it is the next step. I now have a way to choose between them: risk versus reusability.
-- **Much of the time went to environment problems.** The `.malware` extension, a file lock and a 32/64-bit mismatch blocked debugging several times. I should read the official instructions and environment requirements before starting.
+- **Much of the time went to environment problems.** The `.malware` extension, a file lock and a 32/64-bit mismatch blocked debugging several times. I should check each tool's environment requirements (extension, bitness) before starting.
 - **Running a sample needs a procedure.** Network isolation and a snapshot first, then read the value at a breakpoint right before the dangerous call (`Process.Start`), stop immediately and restore. Deciding how far execution may go is the core of dynamic analysis.
 - **Detection labels are hints.** Vendors labeled the same hash differently; the final call has to come from the code.
 
@@ -155,7 +155,7 @@ Reimplementing this in Python decrypts every config value at once without the de
 
 **Method**
 
-- One sample, and a polished training challenge. It is .NET with standard AES and simple anti-analysis, so it is on the easy side and does not generalize to native or packed samples.
+- One sample. It is .NET with standard AES and simple anti-analysis, so it is on the easy side and does not generalize to native or packed samples.
 - The network was isolated, so I did not observe C2 behavior.
 - Some causes remain unconfirmed (why the search returned 0 hits, the file-lock error).
 - No detection rule (YARA) or false-positive check yet.
