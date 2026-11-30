@@ -34,18 +34,21 @@ key_label: "anti-analysis checks"
 | `Obfuscation [Modified EP + Bad namings]` | Modified entry point, obfuscated class and method names |
 | `Anti analysis [Anti-debug + Anti-SandBoxie + Anti-VM]` | Likely debugger, sandbox and VM detection (heuristic, to be confirmed in code) |
 
+![Figure 1. Detect It Easy result](/assets/img/xworm/xworm-1-die.png)
+*Figure 1. DIE result: VB.NET, .NET Framework (CLR 4.0.30319), and the `(Heur)` heuristic hits for the XWorm signature, obfuscation and anti-analysis*
+
 VirusTotal labels varied by vendor (XWorm, AsyncRAT, njRAT, CoinMiner and others). I suspect similar .NET RATs share code, but I did not verify that. I treated labels as hints and **confirmed behavior in the code**.
 
-![Figure 1. VirusTotal detections](/assets/img/xworm/xworm-1-virustotal.png)
-*Figure 1. 61 of 71 engines flag the file. Vendor labels split across XWorm, AsyncRAT, njRAT and CoinMiner*
+![Figure 2. VirusTotal detections](/assets/img/xworm/xworm-1-virustotal.png)
+*Figure 2. 61 of 71 engines flag the file. Vendor labels split across XWorm, AsyncRAT, njRAT and CoinMiner*
 
 ## 2. Disguise and compile info
 
 - **Disguise**: assembly attributes say `Adobe Installer` and `Adobe Inc.`. These are just labels; the size (85 KB) and missing signature show it is not an Adobe file.
 - **Compile time**: PE timestamp `0x65DBC4F4` = **2024-02-25 22:53:40 UTC**. dnSpy shows it in the VM's time zone (KST) as `2024-02-26 07:53:40`, so 9 hours were subtracted.
 
-![Figure 2. dnSpy module header](/assets/img/xworm/xworm-2-header.png)
-*Figure 2. Entry point and timestamp `65DBC4F4 (2024-02-26 07:53:40, VM time zone)`*
+![Figure 3. dnSpy module header](/assets/img/xworm/xworm-2-header.png)
+*Figure 3. Entry point and timestamp `65DBC4F4 (2024-02-26 07:53:40, VM time zone)`*
 
 ## 3. Anti-analysis: five checks before FailFast
 With names obfuscated, I started from **where the result is handled**. Searching for `Environment.FailFast`, which kills the process immediately, led straight to the checks above it:
@@ -61,19 +64,19 @@ Environment.FailFast(null);   ← any hit: terminate immediately
 
 There are 4 `if` statements but **5 distinct check methods**. I opened only one of them: it queries `http://ip-api.com/line/?fields=hosting` and treats a response containing `true` as a hosting (data center) IP. In the offline VM that call throws and returns `false`, so it was probably not the check that sent execution to `FailFast` (an inference). I could not determine which check fired.
 
-![Figure 3. Checks before FailFast and the ip-api check](/assets/img/xworm/xworm-3-failfast.png)
-*Figure 3. Nested `if (!check())` and the stop at `Environment.FailFast(null)` (line 201). Below it, the method that queries `ip-api.com` for a hosting IP*
+![Figure 4. Checks before FailFast and the ip-api check](/assets/img/xworm/xworm-3-failfast.png)
+*Figure 4. Nested `if (!check())` and the stop at `Environment.FailFast(null)` (line 201). Below it, the method that queries `ip-api.com` for a hosting IP*
 
 The entry method also waits with `Thread.Sleep(setting * 1000)` right at startup, apparently to outlast short sandbox runs. The setting seems to come from an integer config field (`3`), but I did not confirm that this is the right field.
 
-![Figure 4. Thread.Sleep in the entry method](/assets/img/xworm/xworm-3-sleep.png)
-*Figure 4. `Thread.Sleep` in the entry method (line 24). Below it, encrypted config values are passed through the decryption function*
+![Figure 5. Thread.Sleep in the entry method](/assets/img/xworm/xworm-3-sleep.png)
+*Figure 5. `Thread.Sleep` in the entry method (line 24). Below it, encrypted config values are passed through the decryption function*
 
 ## 4. Persistence: scheduled task (confirmed in the debugger)
 The `schtasks` code (`new ProcessStartInfo("schtasks.exe")`, `/create ... /tn ... /tr`) was found, but the task name and path come from **encrypted config fields**, so the values were not visible statically. It runs with a hidden window (`WindowStyle = Hidden`) and has two branches, with and without `/RL HIGHEST`.
 
-![Figure 5. Code that builds the schtasks command](/assets/img/xworm/xworm-4-schtasks-code.png)
-*Figure 5. The value of an encrypted field (`GetFileNameWithoutExtension`) fills the `/tn` slot. The search at the bottom is in `Number/String` mode*
+![Figure 6. Code that builds the schtasks command](/assets/img/xworm/xworm-4-schtasks-code.png)
+*Figure 6. The value of an encrypted field (`GetFileNameWithoutExtension`) fills the `/tn` slot. The search at the bottom is in `Number/String` mode*
 
 I let the sample decrypt them itself:
 
@@ -90,13 +93,13 @@ I let the sample decrypt them itself:
 
 `WmiPrvSE` matches a legitimate Windows process (WMI Provider Host), a likely **masquerading** choice. This run took the branch without `/RL HIGHEST`; both branches take the task name from the same field.
 
-![Figure 6. Arguments read at the breakpoint](/assets/img/xworm/xworm-4-arguments.png)
-*Figure 6. The `Locals` window just before `Process.Start`. `FileName` is `schtasks.exe` and `Arguments` contains `/tn "WmiPrvSE"` (the part after `/tr` is cut off in the pane and was read from the value cell)*
+![Figure 7. Arguments read at the breakpoint](/assets/img/xworm/xworm-4-arguments.png)
+*Figure 7. The `Locals` window just before `Process.Start`. `FileName` is `schtasks.exe` and `Arguments` contains `/tn "WmiPrvSE"` (the part after `/tr` is cut off in the pane and was read from the value cell)*
 
 Elsewhere in the same method there is code that writes a value of the same name under `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` (startup registration), and above it code that writes bytes it has read to the path used in `/tr` (`text`) with `File.WriteAllBytes`. **Both come from reading the code; I did not verify them by execution**, and I did not confirm whether the bytes come from the sample itself.
 
-![Figure 7. Breakpoint and Run key code](/assets/img/xworm/xworm-4-runkey.png)
-*Figure 7. Stopped at `Process.Start` (line 100), with the `Registry...OpenSubKey("...\Run").SetValue(...)` code below (line 108)*
+![Figure 8. Breakpoint and Run key code](/assets/img/xworm/xworm-4-runkey.png)
+*Figure 8. Stopped at `Process.Start` (line 100), with the `Registry...OpenSubKey("...\Run").SetValue(...)` code below (line 108)*
 
 **Problems and fixes**
 
@@ -108,10 +111,10 @@ Elsewhere in the same method there is code that writes a value of the same name 
 
 The second problem looks like an environment issue I could have avoided by renaming the sample to `.exe` before analysis. I learned that later.
 
-![Figure 8. Search results by mode](/assets/img/xworm/xworm-4-search-modes.png)
-*Figure 8. With `Search For` set to `All of the above`, the `schtasks` search is empty. Switching to `Number/String` finds `schtasks` inside method bodies, as in Figure 5*
-![Figure 9. Bitness mismatch warning](/assets/img/xworm/xworm-4-bitness.png)
-*Figure 9. The warning when starting a debug session in 32-bit dnSpy*
+![Figure 9. Search results by mode](/assets/img/xworm/xworm-4-search-modes.png)
+*Figure 9. With `Search For` set to `All of the above`, the `schtasks` search is empty. Switching to `Number/String` finds `schtasks` inside method bodies, as in Figure 6*
+![Figure 10. Bitness mismatch warning](/assets/img/xworm/xworm-4-bitness.png)
+*Figure 10. The warning when starting a debug session in 32-bit dnSpy*
 
 ## 5. Config encryption
 Reading the decryption routine for config values (file names, C2 address, etc.) showed:
@@ -120,8 +123,8 @@ Reading the decryption routine for config values (file names, C2 address, etc.) 
 - Key: the **MD5 (16 bytes) of a hardcoded string, copied into a 32-byte array once at offset 0 and once at offset 15**. The two copies overlap at bytes 15 to 16, and the last (31st) byte stays 0
 - Ciphertext: Base64-encoded string fields
 
-![Figure 10. Config decryption function](/assets/img/xworm/xworm-5-decrypt-func.png)
-*Figure 10. The decryption function: `RijndaelManaged`, `MD5CryptoServiceProvider`, two `Array.Copy` calls, `CipherMode.ECB` and `FromBase64String`*
+![Figure 11. Config decryption function](/assets/img/xworm/xworm-5-decrypt-func.png)
+*Figure 11. The decryption function: `RijndaelManaged`, `MD5CryptoServiceProvider`, two `Array.Copy` calls, `CipherMode.ECB` and `FromBase64String`*
 
 Reimplementing this in Python decrypts every config value at once without the debugger; that is the next step.
 
