@@ -20,7 +20,7 @@ key_label: "IOCs"
 | Date | 2026-11-29 |
 | Author | Hoseobin |
 | Severity | **High** (malware execution, external C2 traffic, re-execution) |
-| Evidence | One memory dump (source: CyberDefenders [RedLine Lab](https://cyberdefenders.org/blueteam-ctf-challenges/redline/)) |
+| Evidence | One memory dump (Windows 10 x64, VMware virtual machine) |
 
 > All times in this report are UTC.
 
@@ -178,3 +178,5 @@ I validated syntax with `sigma check` and confirmed the rules convert to Splunk 
 
 ## Takeaways
 I drew conclusions only when process, memory and network evidence all pointed to the same process, not from a single alert. Two of the three malfind hits were false positives, and recording why they were dismissed is what makes a monitoring report trustworthy.
+
+<p class="src">The memory dump analyzed here is public lab material from CyberDefenders <a href="https://cyberdefenders.org/blueteam-ctf-challenges/redline/">RedLine Lab</a>.</p>

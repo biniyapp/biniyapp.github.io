@@ -14,7 +14,7 @@ key_num: "5"
 key_label: "anti-analysis checks"
 ---
 
-> Target: CyberDefenders [XWorm Lab](https://cyberdefenders.org/blueteam-ctf-challenges/xworm/). This is a real in-the-wild sample, analyzed only in a network-isolated VM. **I did not finish the config decryption (C2 address etc.); it is listed under Limitations.**
+> Target: a real in-the-wild XWorm RAT sample, analyzed only in a network-isolated VM. **I did not finish the config decryption (C2 address etc.); it is listed under Limitations.**
 
 | Item | Detail |
 |---|---|
@@ -171,3 +171,5 @@ Reimplementing this in Python decrypts every config value at once without the de
 3. Observe real behavior (files, registry) with ProcMon and RegShot
 4. Write a YARA rule from the confirmed IOCs and check it against clean files
 5. Move on to a native or packed sample
+
+<p class="src">The sample analyzed here is public lab material from CyberDefenders <a href="https://cyberdefenders.org/blueteam-ctf-challenges/xworm/">XWorm Lab</a>.</p>

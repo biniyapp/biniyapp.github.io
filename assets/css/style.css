@@ -166,3 +166,7 @@ a.row:hover h3 { text-decoration: underline; color: var(--accent); text-decorati
 }
 
 #skills { padding-bottom: 48px; }
+
+/* 출처 각주 (본문 맨 아래, 눈에 띄지 않게) */
+.body .src { margin-top: 32px; padding-top: 10px; border-top: 1px solid var(--line, #e2e8f0); font-size: .82rem; color: #64748b; }
+.body .src a { color: inherit; }

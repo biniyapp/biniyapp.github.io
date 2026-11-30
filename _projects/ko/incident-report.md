@@ -20,7 +20,7 @@ key_label: "IOC"
 | 작성일 | 2026-11-29 |
 | 작성자 | 호서빈 |
 | 심각도 | **High** (악성코드 실행, 외부 C2 통신, 재실행 정황) |
-| 분석 대상 | 메모리 덤프 1건 (출처: CyberDefenders [RedLine Lab](https://cyberdefenders.org/blueteam-ctf-challenges/redline/)) |
+| 분석 대상 | 메모리 덤프 1건 (Windows 10 x64, VMware 가상머신) |
 
 > 이 보고서의 모든 시각은 UTC 기준입니다.
 
@@ -178,3 +178,5 @@ key_label: "IOC"
 
 ## 배운 점
 경보 하나를 근거로 결론을 내리지 않고, 프로세스·메모리·네트워크 세 근거가 같은 프로세스를 가리킬 때 판단했습니다. malfind 결과 3건 중 2건은 오탐이었는데, 오탐을 걸러낸 이유까지 남기는 것이 관제 보고서의 신뢰도를 만든다는 것을 확인했습니다.
+
+<p class="src">분석에 사용한 메모리 덤프는 CyberDefenders <a href="https://cyberdefenders.org/blueteam-ctf-challenges/redline/">RedLine Lab</a>의 공개 실습 자료입니다.</p>

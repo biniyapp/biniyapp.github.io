@@ -14,7 +14,7 @@ key_num: "5"
 key_label: "안티 분석 검사"
 ---
 
-> 분석 대상: CyberDefenders [XWorm Lab](https://cyberdefenders.org/blueteam-ctf-challenges/xworm/). 실제로 유포된 샘플이며, 분석은 네트워크를 격리한 VM에서만 했습니다. **설정값 복호화(C2 주소 등)는 끝내지 못했고, 한계에 따로 적었습니다.**
+> 분석 대상: 실제로 유포된 XWorm RAT 샘플입니다. 분석은 네트워크를 격리한 VM에서만 했습니다. **설정값 복호화(C2 주소 등)는 끝내지 못했고, 한계에 따로 적었습니다.**
 
 | 항목 | 내용 |
 |---|---|
@@ -171,3 +171,5 @@ Environment.FailFast(null);   ← 하나라도 걸리면 즉시 종료
 3. ProcMon, RegShot으로 실제 행위(파일, 레지스트리) 관찰
 4. 확인한 IOC로 YARA 룰을 작성하고 정상 파일 대상 오탐 검증
 5. 네이티브·패킹된 샘플로 난이도 올리기
+
+<p class="src">분석에 사용한 샘플은 CyberDefenders <a href="https://cyberdefenders.org/blueteam-ctf-challenges/xworm/">XWorm Lab</a>의 공개 실습 자료입니다.</p>
